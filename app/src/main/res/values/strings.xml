@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Open Tuner</string>
+    <string name="in_tune">In tune</string>
+    <string name="too_low">Too low</string>
+    <string name="too_high">Too high</string>
+    <string name="mic_error">The microphone is not available</string>
+    <string name="mic_needed">The tuner needs the microphone to hear your instrument. Sound is never saved or sent.</string>
+    <string name="allow_mic">Allow microphone</string>
+    <string name="keys_17">17-key kalimba (C4–E6)</string>
+    <string name="keys_21">21-key kalimba (F3–E6)</string>
+    <string name="reset">Reset</string>
+    <string name="offset" tools:ignore="PluralsCandidate">%1$+d cents  ·  %2$.1f Hz</string>
+    <string name="kalimba">Kalimba</string>
+    <string name="guitar">Guitar</string>
+    <string name="next_instrument">Switch instrument</string>
+    <string name="list_instruments">List instruments</string>
+    <string name="pluck_tine">Pluck a tine</string>
+    <string name="pluck_string">Pluck a string</string>
+    <string name="guitar_standard">Standard (EADGBE)</string>
+    <string name="guitar_d_standard">D standard (DGCFAD)</string>
+    <string name="guitar_drop_d">Drop D (DADGBE)</string>
+    <string name="guitar_drop_c">Drop C (CGCFAD)</string>
+    <string name="kalimba_hint">Hold to change kalimba</string>
+    <string name="guitar_hint">Tap a string to lock it, hold to change tuning</string>
+    <string name="locked_hint">Locked on %1$s, tap it to unlock</string>
+    <string name="lock_action">Lock or unlock %1$s</string>
+    <string name="change_setup">Change</string>
+    <string name="drawing_description">%1$s, in tune: %2$d of %3$d</string>
+    <string name="setup_summary">%1$s\n%2$d of %3$d in tune</string>
+</resources>

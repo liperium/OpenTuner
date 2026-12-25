@@ -1,0 +1,97 @@
+package app.opentuner
+
+import android.Manifest.permission.RECORD_AUDIO
+import android.content.Intent
+import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings as AndroidSettings
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.opentuner.audio.AudioInput
+import app.opentuner.instrument.Instrument
+import app.opentuner.instrument.Setup
+import app.opentuner.ui.PermissionScreen
+import app.opentuner.ui.TunerScreen
+import app.opentuner.ui.TunerTheme
+
+class MainActivity : ComponentActivity() {
+    private val model: TunerModel by viewModels()
+    private val audio by lazy {
+        AudioInput(this, onPitch = model::onPitch, onError = { model.micFailed = true })
+    }
+    private val micRequest = registerForActivityResult(RequestPermission()) { if (it) listen() }
+    private val settings by lazy { Settings(getPreferences(MODE_PRIVATE)) }
+    private var micAllowed by mutableStateOf(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        enableEdgeToEdge()
+        settings.instrument.let { model.choose(it, settings.setup(it)) }
+        micAllowed = hasMic()
+        setContent {
+            TunerTheme {
+                if (micAllowed) {
+                    TunerScreen(model, ::chooseInstrument, ::chooseSetup)
+                } else {
+                    PermissionScreen(::askForMic)
+                }
+            }
+        }
+        if (!micAllowed && savedInstanceState == null) micRequest.launch(RECORD_AUDIO)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (hasMic()) listen()
+    }
+
+    override fun onStop() {
+        audio.stop()
+        model.onPitch(null)
+        super.onStop()
+    }
+
+    private fun chooseInstrument(instrument: Instrument) {
+        settings.instrument = instrument
+        model.choose(instrument, settings.setup(instrument))
+        // Each instrument is heard with its own method.
+        audio.stop()
+        listen()
+    }
+
+    private fun chooseSetup(setup: Setup) {
+        settings.saveSetup(model.instrument, setup.id)
+        model.choose(model.instrument, setup)
+    }
+
+    private fun hasMic() = checkSelfPermission(RECORD_AUDIO) == PERMISSION_GRANTED
+
+    private fun listen() {
+        micAllowed = true
+        model.micFailed = false
+        audio.start(model.instrument.method::createDetector)
+    }
+
+    /** After a permanent refusal Android ignores requests, so open the app's settings. */
+    private fun askForMic() {
+        if (shouldShowRequestPermissionRationale(RECORD_AUDIO)) {
+            micRequest.launch(RECORD_AUDIO)
+        } else {
+            startActivity(
+                Intent(
+                    AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", packageName, null),
+                ),
+            )
+        }
+    }
+}

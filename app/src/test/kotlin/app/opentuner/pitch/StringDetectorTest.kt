@@ -1,0 +1,109 @@
+package app.opentuner.pitch
+
+import app.opentuner.instrument.Instrument
+import java.util.Random
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.log2
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StringDetectorTest {
+    private val rate = 48_000
+    private val hop = 2048
+
+    /** Levels of the note and its overtones, from a balanced string to a phone losing the lows. */
+    private val timbres = mapOf(
+        "balanced" to listOf(1.0, 0.6, 0.4, 0.3, 0.2, 0.1, 0.1, 0.05),
+        "loud octave" to listOf(0.5, 1.0, 0.4, 0.3, 0.1, 0.1, 0.05, 0.05),
+        "weak fundamental" to listOf(0.1, 0.8, 1.0, 0.6, 0.4, 0.3, 0.2, 0.1),
+        "nearly pure" to listOf(1.0, 0.05),
+    )
+
+    private fun noise(level: Double, seed: Long = 1): FloatArray {
+        val random = Random(seed)
+        return FloatArray(rate) { (random.nextGaussian() * level).toFloat() }
+    }
+
+    /** A pluck at 0.1 s. [stiffness] sharpens the overtones, as on real strings. */
+    private fun string(
+        hz: Double, levels: List<Double>, stiffness: Double = 0.0, amplitude: Double = 0.05, noise: Double = 0.0005,
+    ): FloatArray {
+        val out = noise(noise)
+        levels.forEachIndexed { index, level ->
+            val n = index + 1
+            val partial = hz * n * sqrt((1 + stiffness * n * n) / (1 + stiffness))
+            for (i in rate / 10 until rate) {
+                val t = (i - rate / 10) / rate.toDouble()
+                out[i] += (amplitude * level * sin(2 * PI * partial * t + n) * exp(-(1 + 0.5 * n) * t)).toFloat()
+            }
+        }
+        return out
+    }
+
+    private fun readings(signal: FloatArray): List<Double> {
+        val detector = StringDetector(rate)
+        val tracker = PitchTracker()
+        return (0..signal.size - detector.frameSize step hop).mapNotNull {
+            tracker.add(detector.detect(signal.copyOfRange(it, it + detector.frameSize)))
+        }
+    }
+
+    private fun assertReads(hz: Double, signal: FloatArray, tolerance: Double, label: String) {
+        val readings = readings(signal)
+        assertTrue("$label: no reading", readings.isNotEmpty())
+        for (r in readings) {
+            assertTrue("$label: read $r, expected $hz", abs(1200 * log2(r / hz)) <= tolerance)
+        }
+    }
+
+    private val strings = Instrument.GUITAR.setups.flatMap { it.notes }.distinct()
+
+    @Test
+    fun everyStringOfEveryTuningIsWithinTwoCents() {
+        for (pitch in strings) {
+            for (offset in listOf(-200, -40, 0, 13, 40)) {
+                val hz = 440 * 2.0.pow((pitch.midi - 69 + offset / 100.0) / 12)
+                for ((name, levels) in timbres) {
+                    assertReads(hz, string(hz, levels), 2.0, "$pitch, $offset cents, $name")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun stiffStringsStayWithinTheInTuneZone() {
+        for (pitch in strings) {
+            val hz = 440 * 2.0.pow((pitch.midi - 69) / 12.0)
+            for ((name, levels) in timbres) {
+                assertReads(hz, string(hz, levels, stiffness = 5e-5), 4.0, "$pitch, $name")
+            }
+        }
+    }
+
+    /** Right after a pluck, thick strings have many sharp overtones, which then fade. */
+    @Test
+    fun brightPluckDoesNotReadSharpThenSettle() {
+        val bright = List(16) { 1.0 / (1 + 0.15 * it) }
+        for (pitch in strings) {
+            val hz = 440 * 2.0.pow((pitch.midi - 69) / 12.0)
+            val readings = readings(string(hz, bright, stiffness = 1e-4)).map { 1200 * log2(it / hz) }
+            assertTrue("$pitch: $readings", readings.all { abs(it) <= 3 })
+        }
+    }
+
+    @Test
+    fun quietString() =
+        assertReads(73.42, string(73.42, timbres.getValue("balanced"), amplitude = 0.001, noise = 5e-5), 2.0, "quiet")
+
+    @Test
+    fun silenceAndNoiseGiveNoReading() {
+        assertEquals(emptyList<Double>(), readings(FloatArray(rate)))
+        for (seed in 1L..20L) assertEquals(emptyList<Double>(), readings(noise(0.01, seed)))
+    }
+}

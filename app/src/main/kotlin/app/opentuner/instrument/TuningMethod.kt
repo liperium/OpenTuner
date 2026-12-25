@@ -1,0 +1,36 @@
+package app.opentuner.instrument
+
+import app.opentuner.music.Pitch
+import app.opentuner.pitch.PitchDetector
+import app.opentuner.pitch.StringDetector
+import app.opentuner.pitch.TineDetector
+import kotlin.math.abs
+
+/** How an instrument is heard, and which note a sound is compared with. */
+interface TuningMethod {
+    /** Whether the player can pick the note to tune instead of letting [target] find it. */
+    val canLock: Boolean
+
+    fun createDetector(sampleRate: Int): PitchDetector
+
+    /** The note that [frequency] is meant to be, or null if it is not from the instrument. */
+    fun target(frequency: Double, notes: List<Pitch>): Pitch?
+}
+
+/** Chromatic: compares with the nearest semitone, whether or not a tine has that note. */
+object TineMethod : TuningMethod {
+    override val canLock = false
+    override fun createDetector(sampleRate: Int) = TineDetector(sampleRate)
+    override fun target(frequency: Double, notes: List<Pitch>) = Pitch.nearest(frequency)
+}
+
+/** Compares with the nearest string, even when it is several semitones off. */
+object StringMethod : TuningMethod {
+    private const val FARTHEST_CENTS = 700.0
+
+    override val canLock = true
+    override fun createDetector(sampleRate: Int) = StringDetector(sampleRate)
+    override fun target(frequency: Double, notes: List<Pitch>) = notes
+        .minByOrNull { abs(it.centsTo(frequency)) }
+        ?.takeIf { abs(it.centsTo(frequency)) <= FARTHEST_CENTS }
+}
