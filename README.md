@@ -10,6 +10,13 @@ A small Android 12+ tuner with A4 = 440 Hz, or anything from 415 to 466 Hz, for:
 - 5-string banjo: open G, double C, open D
 - anything else, such as a voice, flute or piano: chromatic, from G1 to C7
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="24%" alt="A guitar string that is too low">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="24%" alt="A guitar string in tune">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="24%" alt="A kalimba tine that is too high">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="24%" alt="A note in chromatic mode">
+</p>
+
 ## Use
 
 - The icon at the top lists the instruments, and the name beside it lists the tunings.
