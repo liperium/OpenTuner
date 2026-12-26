@@ -1,0 +1,25 @@
+Open Tuner est un petit accordeur tout simple. Choisissez un instrument, jouez une note, et le cadran indique si elle est trop basse, trop haute ou juste.
+
+<b>Instruments</b>
+<ul>
+<li>Kalimba : 17 ou 21 lames, en C</li>
+<li>Guitare : standard, demi-ton plus bas, D standard, drop D, drop C, DADGAD, ouvert en G, ouvert en D</li>
+<li>Basse : standard, drop D, D standard, 5 cordes</li>
+<li>Ukulélé : G aigu, G grave, accordage en D, baryton</li>
+<li>Violon, alto, violoncelle et mandoline : standard</li>
+<li>Banjo à 5 cordes : ouvert en G, double C, ouvert en D</li>
+<li>Mode chromatique pour tout le reste</li>
+</ul>
+
+<b>Fonctions</b>
+<ul>
+<li>Un dessin de l’instrument garde le dernier résultat de chaque note : vous voyez ce qu’il reste à accorder</li>
+<li>Trouve tout seul la corde que vous jouez ; touchez une corde pour la verrouiller</li>
+<li>Vos propres accordages, à partager sous forme de texte</li>
+<li>A4 réglable, de 415 à 466 Hz</li>
+<li>En français et en anglais</li>
+</ul>
+
+<b>Confidentialité</b>
+
+Le micro est la seule autorisation demandée. Le son est analysé en mémoire et n’est jamais enregistré ni envoyé : l’application n’a pas accès à Internet. Sans publicité, sans compte, sans pistage.

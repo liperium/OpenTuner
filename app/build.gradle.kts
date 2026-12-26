@@ -49,6 +49,9 @@ android {
         unitTests.all { it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1) }
     }
 
+    // Lists the languages of res in the phone's settings (Android 13+). English is in resources.properties.
+    androidResources { generateLocaleConfig = true }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

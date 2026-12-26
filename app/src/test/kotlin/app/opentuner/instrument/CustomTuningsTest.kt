@@ -8,6 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class CustomTuningsTest {
     private val guitar = Instrument.GUITAR
@@ -35,6 +36,22 @@ class CustomTuningsTest {
                 val setup = customSetup("", "", built.notes)
                 assertEquals(Valid(setup), read(writeTuning(instrument, setup), instrument))
             }
+        }
+    }
+
+    @Test
+    fun sharedTextIsTheSameInEveryLanguage() {
+        val setup = customSetup("", "Été", listOf(55, 62).map(::Pitch))
+        val phone = Locale.getDefault()
+        try {
+            // Turkish has another lower case for I, and Arabic can have other digits.
+            for (language in listOf("en", "fr-CA", "fr-FR", "tr", "ar-EG-u-nu-arab")) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                assertEquals("Open Tuner: violin “Été” [G3 D4]", writeTuning(Instrument.VIOLIN, setup))
+                assertEquals(Valid(setup), read("Open Tuner: VIOLIN “Été” [G3 D4]", Instrument.VIOLIN))
+            }
+        } finally {
+            Locale.setDefault(phone)
         }
     }
 

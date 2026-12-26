@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Open Tuner</string>
+    <string name="app_name" translatable="false">Open Tuner</string>
     <string name="in_tune">In tune</string>
     <string name="too_low">Too low</string>
     <string name="too_high">Too high</string>
