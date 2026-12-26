@@ -13,6 +13,7 @@ import app.opentuner.music.Note
 import app.opentuner.music.Pitch
 import app.opentuner.music.STANDARD_A4
 import app.opentuner.music.Tuning
+import app.opentuner.pitch.Listener
 
 /** What the tuner screen shows. Survives rotation. */
 class TunerModel : ViewModel() {
@@ -98,7 +99,7 @@ class TunerModel : ViewModel() {
     }
 
     companion object {
-        /** About a quarter of a second, so voices and knocks do not leave marks. */
-        const val READINGS_TO_MARK = 6
+        /** Long enough that voices and knocks do not leave marks. */
+        val READINGS_TO_MARK = Listener.steps(seconds = 0.25)
     }
 }
