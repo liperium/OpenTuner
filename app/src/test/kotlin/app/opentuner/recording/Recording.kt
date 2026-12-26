@@ -4,7 +4,10 @@ import app.opentuner.TunerModel
 import app.opentuner.instrument.Instrument
 import app.opentuner.music.Note
 import app.opentuner.music.Pitch
-import app.opentuner.pitch.PitchTracker
+import app.opentuner.pitch.Listener
+import app.opentuner.pitch.Listener.Companion.SAMPLE_RATE
+import app.opentuner.pitch.Listener.Companion.STEP
+import app.opentuner.pitch.hearAll
 import javazoom.jl.decoder.Bitstream
 import javazoom.jl.decoder.Decoder
 import javazoom.jl.decoder.SampleBuffer
@@ -37,16 +40,14 @@ class Recording(
 
     override fun toString() = name
 
-    /** Plays the recording to the tuner set to [listener], as AudioInput does with the microphone. */
-    fun readings(listener: Instrument): List<Reading> {
-        val sound = decode()
-        val detector = listener.method.createDetector(SAMPLE_RATE)
-        val tracker = PitchTracker()
+    /** Plays the recording to the tuner set to [instrument]. */
+    fun readings(instrument: Instrument): List<Reading> {
+        val listener = Listener(instrument.method::createDetector)
         val model = TunerModel()
-        model.choose(listener, listener.setup(setup))
-        return (0..sound.size - detector.frameSize step HOP).map { from ->
-            model.onPitch(tracker.add(detector.detect(sound.copyOfRange(from, from + detector.frameSize))))
-            Reading((from + detector.frameSize / 2.0) / SAMPLE_RATE, model.note.takeIf { model.sounding }, model.inTune)
+        model.choose(instrument, instrument.setup(setup))
+        return listener.hearAll(decode()).mapIndexed { i, heard ->
+            model.onPitch(heard.steady)
+            Reading((i * STEP + listener.frame.size / 2.0) / SAMPLE_RATE, model.note.takeIf { model.sounding }, model.inTune)
         }
     }
 
@@ -69,11 +70,5 @@ class Recording(
             }
         }
         return sound.toFloatArray()
-    }
-
-    private companion object {
-        /** The same as in AudioInput. */
-        const val SAMPLE_RATE = 48_000
-        const val HOP = 2048
     }
 }

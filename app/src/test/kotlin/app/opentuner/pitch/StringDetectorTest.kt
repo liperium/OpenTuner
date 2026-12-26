@@ -6,6 +6,7 @@ import app.opentuner.instrument.StringMethod
 import app.opentuner.instrument.TuningMethod
 import app.opentuner.music.A4_RANGE
 import app.opentuner.music.Pitch
+import app.opentuner.pitch.Listener.Companion.SAMPLE_RATE
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.abs
@@ -19,8 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StringDetectorTest {
-    private val rate = 48_000
-    private val hop = 2048
+    private val rate = SAMPLE_RATE
 
     /** Levels of the note and its overtones, from a balanced string to a phone losing the lows. */
     private val timbres = mapOf(
@@ -51,13 +51,8 @@ class StringDetectorTest {
         return out
     }
 
-    private fun readings(signal: FloatArray, method: TuningMethod = StringMethod.Default): List<Double> {
-        val detector = method.createDetector(rate)
-        val tracker = PitchTracker()
-        return (0..signal.size - detector.frameSize step hop).mapNotNull {
-            tracker.add(detector.detect(signal.copyOfRange(it, it + detector.frameSize)))
-        }
-    }
+    private fun readings(signal: FloatArray, method: TuningMethod = StringMethod.Default): List<Double> =
+        Listener(method::createDetector).hearAll(signal).mapNotNull { it.steady }
 
     private fun assertReads(
         hz: Double, signal: FloatArray, tolerance: Double, label: String, method: TuningMethod = StringMethod.Default,

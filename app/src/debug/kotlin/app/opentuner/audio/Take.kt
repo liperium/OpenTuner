@@ -5,6 +5,8 @@ import app.opentuner.instrument.Instrument
 import app.opentuner.instrument.Setup
 import app.opentuner.music.Pitch
 import app.opentuner.music.Tuning
+import app.opentuner.pitch.Listener.Companion.SAMPLE_RATE
+import app.opentuner.pitch.Listener.Companion.STEP
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Locale
@@ -20,7 +22,7 @@ class Take(private val model: TunerModel) {
 
     var source = 0
         private set
-    val seconds get() = samples.toDouble() / AudioInput.SAMPLE_RATE
+    val seconds get() = samples.toDouble() / SAMPLE_RATE
 
     /** What the player can change, or change by playing, while recording. */
     private class State(model: TunerModel) {
@@ -46,7 +48,7 @@ class Take(private val model: TunerModel) {
 
     fun add(frame: Frame) {
         // The first frame is kept whole, so that detecting again in the file gives the same readings.
-        val new = if (sound.isEmpty()) frame.sound else frame.sound.copyOfRange(frame.sound.size - AudioInput.HOP, frame.sound.size)
+        val new = if (sound.isEmpty()) frame.sound else frame.sound.copyOfRange(frame.sound.size - STEP, frame.sound.size)
         sound += new
         samples += new.size
         source = frame.source
@@ -57,11 +59,11 @@ class Take(private val model: TunerModel) {
         last = state
         val note = model.note
         rows += listOf(
-            number(3, (samples - frame.sound.size / 2.0) / AudioInput.SAMPLE_RATE),
+            number(3, (samples - frame.sound.size / 2.0) / SAMPLE_RATE),
             number(1, decibels(new.sumOf { it.toDouble() * it } / new.size)),
-            number(3, frame.tone?.frequency),
-            number(1, frame.tone?.let { decibels(it.power) }),
-            number(3, frame.steady),
+            number(3, frame.heard.tone?.frequency),
+            number(1, frame.heard.tone?.let { decibels(it.power) }),
+            number(3, frame.heard.steady),
             note?.pitch?.toString().orEmpty(),
             number(1, note?.cents),
             if (model.sounding) "yes" else "no",
@@ -89,7 +91,7 @@ class Take(private val model: TunerModel) {
         val data = samples * Float.SIZE_BYTES
         return ByteBuffer.allocate(44 + data).order(ByteOrder.LITTLE_ENDIAN).apply {
             put("RIFF".toByteArray()).putInt(36 + data).put("WAVEfmt ".toByteArray()).putInt(16)
-            putShort(3).putShort(1).putInt(AudioInput.SAMPLE_RATE).putInt(AudioInput.SAMPLE_RATE * Float.SIZE_BYTES)
+            putShort(3).putShort(1).putInt(SAMPLE_RATE).putInt(SAMPLE_RATE * Float.SIZE_BYTES)
             putShort(4).putShort(32).put("data".toByteArray()).putInt(data)
             for (part in sound) for (sample in part) putFloat(sample)
         }.array()

@@ -10,13 +10,15 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.util.Log
+import app.opentuner.pitch.Heard
+import app.opentuner.pitch.Listener
+import app.opentuner.pitch.Listener.Companion.SAMPLE_RATE
+import app.opentuner.pitch.Listener.Companion.STEP
 import app.opentuner.pitch.PitchDetector
-import app.opentuner.pitch.PitchTracker
-import app.opentuner.pitch.Tone
 import kotlin.concurrent.thread
 
-/** One step of listening: the [sound] looked at, what was found in it, and the settled pitch in Hz. */
-class Frame(val sound: FloatArray, val tone: Tone?, val steady: Double?, val source: Int)
+/** One step of listening: the [sound] looked at, what was [heard] in it, and the microphone it came from. */
+class Frame(val sound: FloatArray, val heard: Heard, val source: Int)
 
 /**
  * Listens to the microphone on its own thread and reports on the main thread.
@@ -44,7 +46,7 @@ class AudioInput(
         thread(name = "audio-input") {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
             try {
-                record(current, createDetector(SAMPLE_RATE))
+                record(current, Listener(createDetector))
             } catch (e: Exception) {
                 Log.e(TAG, "Recording failed", e)
                 main.post { if (current.running) onError() }
@@ -57,31 +59,25 @@ class AudioInput(
         session = null
     }
 
-    private fun record(session: Session, detector: PitchDetector) {
+    private fun record(session: Session, listener: Listener) {
         val recorder = createRecorder()
         try {
             check(recorder.state == AudioRecord.STATE_INITIALIZED) { "AudioRecord not initialized" }
             recorder.startRecording()
-            val tracker = PitchTracker()
-            val frame = FloatArray(detector.frameSize)
-            val keep = frame.size - HOP
+            val new = FloatArray(STEP)
             while (session.running) {
-                frame.copyInto(frame, 0, HOP, frame.size)
                 var filled = 0
-                while (filled < HOP) {
-                    val read = recorder.read(
-                        frame, keep + filled, HOP - filled, AudioRecord.READ_BLOCKING,
-                    )
+                while (filled < STEP) {
+                    val read = recorder.read(new, filled, STEP - filled, AudioRecord.READ_BLOCKING)
                     check(read > 0) { "AudioRecord.read returned $read" }
                     filled += read
                 }
-                val tone = detector.detect(frame)
-                val pitch = tracker.add(tone)
-                val heard = onFrame?.let { Frame(frame.copyOf(), tone, pitch, recorder.audioSource) }
+                val heard = listener.hear(new)
+                val frame = onFrame?.let { Frame(listener.frame.copyOf(), heard, recorder.audioSource) }
                 main.post {
                     if (session.running) {
-                        onPitch(pitch)
-                        if (heard != null) onFrame(heard)
+                        onPitch(heard.steady)
+                        if (frame != null) onFrame(frame)
                     }
                 }
             }
@@ -106,13 +102,11 @@ class AudioInput(
         return AudioRecord.Builder()
             .setAudioSource(if (unprocessed) AudioSource.UNPROCESSED else AudioSource.VOICE_RECOGNITION)
             .setAudioFormat(format)
-            .setBufferSizeInBytes(maxOf(minBytes, 4 * HOP * Float.SIZE_BYTES))
+            .setBufferSizeInBytes(maxOf(minBytes, 4 * STEP * Float.SIZE_BYTES))
             .build()
     }
 
-    companion object {
-        private const val TAG = "AudioInput"
-        const val SAMPLE_RATE = 48_000
-        const val HOP = 2048
+    private companion object {
+        const val TAG = "AudioInput"
     }
 }

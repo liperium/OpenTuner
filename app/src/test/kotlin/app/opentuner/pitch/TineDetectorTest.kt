@@ -1,5 +1,6 @@
 package app.opentuner.pitch
 
+import app.opentuner.pitch.Listener.Companion.SAMPLE_RATE
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.abs
@@ -13,8 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TineDetectorTest {
-    private val rate = 48_000
-    private val hop = 2048
+    private val rate = SAMPLE_RATE
     private val frameSize = TineDetector(rate).frameSize
 
     private fun noise(size: Int, level: Double, seed: Long = 1): FloatArray {
@@ -37,14 +37,8 @@ class TineDetectorTest {
         return out
     }
 
-    /** Runs the same loop as AudioInput and returns every reading that would be displayed. */
-    private fun readings(signal: FloatArray): List<Double> {
-        val detector = TineDetector(rate)
-        val tracker = PitchTracker()
-        return (0..signal.size - frameSize step hop).mapNotNull {
-            tracker.add(detector.detect(signal.copyOfRange(it, it + frameSize)))
-        }
-    }
+    /** Every reading that would be displayed. */
+    private fun readings(signal: FloatArray) = Listener(::TineDetector).hearAll(signal).mapNotNull { it.steady }
 
     private fun cents(a: Double, b: Double) = 1200 * log2(a / b)
 

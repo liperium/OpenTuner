@@ -16,6 +16,10 @@ import app.opentuner.TunerModel
 import app.opentuner.instrument.Instrument
 import app.opentuner.instrument.StringMethod
 import app.opentuner.music.Pitch
+import app.opentuner.pitch.Listener
+import app.opentuner.pitch.Listener.Companion.SAMPLE_RATE
+import app.opentuner.pitch.Listener.Companion.STEP
+import app.opentuner.pitch.hearAll
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -47,7 +51,7 @@ class RecorderTest {
 
     /** An F3 whose level never repeats, so that a piece of it is found in one place only. */
     private fun sample(i: Int): Float {
-        val t = i / 48_000.0
+        val t = i / SAMPLE_RATE.toDouble()
         return ((0.05 + i * 1e-8) * (1..4).sumOf { sin(2 * PI * 174.6 * it * t) / it }).toFloat()
     }
 
@@ -84,7 +88,7 @@ class RecorderTest {
     private fun waitForReadings(model: TunerModel) {
         waitFor { model.sounding }
         val from = played
-        waitFor { played > from + 20 * AudioInput.HOP }
+        waitFor { played > from + 20 * STEP }
     }
 
     private fun wav() = folder.listFiles().orEmpty().single { it.extension == "wav" }.readBytes().let { bytes ->
@@ -124,11 +128,10 @@ class RecorderTest {
         val rows = table.drop(1).map { table.first().zip(it).toMap() }
 
         // The detector finds the same again in the file.
-        val detector = StringMethod.Default.createDetector(AudioInput.SAMPLE_RATE)
-        val again = (0..sound.size - detector.frameSize step AudioInput.HOP).map { from ->
-            val tone = detector.detect(sound.copyOfRange(from, from + detector.frameSize))
-            val time = (from + detector.frameSize / 2.0) / AudioInput.SAMPLE_RATE
-            "%.3f %.3f".format(Locale.ROOT, time, tone!!.frequency)
+        val listener = Listener(StringMethod.Default::createDetector)
+        val again = listener.hearAll(sound).mapIndexed { i, heard ->
+            val time = (i * STEP + listener.frame.size / 2.0) / SAMPLE_RATE
+            "%.3f %.3f".format(Locale.ROOT, time, heard.tone!!.frequency)
         }
         assertEquals(again, rows.map { "${it["time_s"]} ${it["detected_hz"]}" })
 
@@ -144,7 +147,7 @@ class RecorderTest {
             waitForReadings(model)
             scenario.moveToState(Lifecycle.State.CREATED)
         }
-        assertTrue(wav().size >= 20 * AudioInput.HOP)
+        assertTrue(wav().size >= 20 * STEP)
         assertTrue(log().size > 20)
     }
 }
