@@ -36,7 +36,11 @@
         ANDROID_HOME = sdk;
         # The aapt2 that Gradle downloads is not runnable on NixOS.
         GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${sdk}/build-tools/${buildTools}/aapt2";
-        shellHook = ''export PATH="$ANDROID_HOME/build-tools/${buildTools}:$PATH"'';
+        # Gradle refuses to choose if another SDK is set, as on GitHub's machines.
+        shellHook = ''
+          unset ANDROID_SDK_ROOT
+          export PATH="$ANDROID_HOME/build-tools/${buildTools}:$PATH"
+        '';
       };
     };
 }
