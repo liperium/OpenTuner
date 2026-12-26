@@ -9,6 +9,7 @@ import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TunerModelTest {
@@ -39,6 +40,19 @@ class TunerModelTest {
         model.onPitch(null)
         model.onPitch(255.0)
         assertEquals(mapOf(c4 to Tuning.IN_TUNE), model.marks)
+    }
+
+    @Test
+    fun aNoteInTuneStaysSoUntilItIsClearlyOff() {
+        fun hear(cents: Double) = model.onPitch(261.626 * 2.0.pow(cents / 1200)).let { model.inTune }
+        assertFalse(hear(-6.0))
+        assertTrue(hear(-4.0))
+        assertTrue(hear(-6.0))
+        assertFalse(hear(-8.0))
+        assertFalse(hear(-6.0))
+        assertTrue(hear(4.0))
+        model.onPitch(null)
+        assertFalse(hear(6.0))
     }
 
     @Test

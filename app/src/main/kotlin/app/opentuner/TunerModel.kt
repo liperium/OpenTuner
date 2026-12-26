@@ -76,14 +76,16 @@ class TunerModel : ViewModel() {
 
     fun onPitch(frequency: Double?) {
         val target = frequency?.let { locked ?: instrument.method.target(it, setup.notes, a4) }
-        sounding = target != null
         if (frequency == null || target == null) {
+            sounding = false
             held = 0
             return
         }
-        val heard = Note(target, frequency, a4)
-        held = if (target == note?.pitch) held + 1 else 1
+        val isSame = held > 0 && target == note?.pitch
+        val heard = Note(target, frequency, a4, wasInTune = isSame && inTune)
+        held = if (isSame) held + 1 else 1
         note = heard
+        sounding = true
         if (held >= READINGS_TO_MARK && target in setup.notes) currentMarks[target] = heard.tuning
     }
 

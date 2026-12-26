@@ -27,9 +27,13 @@ val RECORDINGS = listOf(
             "D4" at 13.75..14.6,
         ),
     ),
-    // Until the end, where only the overtones are above the noise.
+    // The next two last until only the overtones are above the noise.
     Recording(
         "electric-guitar-unplugged-fading-f", Instrument.GUITAR, "D_STANDARD", gain = 50,
         listOf("F3" at 1.4..3.5, "F3" at 3.95..5.2, "F3" at 5.7..8.9, "F3" at 9.3..10.0, "F3" at 11.6..14.5),
+    ),
+    Recording(
+        "electric-guitar-unplugged-fading-g", Instrument.GUITAR, "D_STANDARD", gain = 35,
+        listOf("G2" at 0.2..0.85, "G2" at 2.7..7.5, "G2" at 8.1..9.8),
     ),
 )

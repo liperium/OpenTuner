@@ -1,5 +1,6 @@
 package app.opentuner.music
 
+import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.roundToInt
 
@@ -40,17 +41,21 @@ value class Pitch(val midi: Int) {
     }
 }
 
-/** A sound compared with the [pitch] it is meant to be, when A4 is at [a4] Hz. */
-data class Note(val pitch: Pitch, val frequency: Double, val a4: Int) {
+/**
+ * A sound compared with the [pitch] it is meant to be, when A4 is at [a4] Hz. If it [wasInTune], it
+ * stays so a little further out, or it would flicker at the limit.
+ */
+data class Note(val pitch: Pitch, val frequency: Double, val a4: Int, val wasInTune: Boolean = false) {
     val cents = pitch.centsTo(frequency, a4)
     val tuning
         get() = when {
-            cents < -IN_TUNE_CENTS -> Tuning.LOW
-            cents > IN_TUNE_CENTS -> Tuning.HIGH
-            else -> Tuning.IN_TUNE
+            abs(cents) <= if (wasInTune) STILL_IN_TUNE_CENTS else IN_TUNE_CENTS -> Tuning.IN_TUNE
+            cents < 0 -> Tuning.LOW
+            else -> Tuning.HIGH
         }
 
     companion object {
         const val IN_TUNE_CENTS = 5.0
+        private const val STILL_IN_TUNE_CENTS = 7.0
     }
 }

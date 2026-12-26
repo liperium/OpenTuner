@@ -1,5 +1,6 @@
 package app.opentuner.recording
 
+import app.opentuner.TunerModel
 import app.opentuner.instrument.Instrument
 import app.opentuner.music.Note
 import app.opentuner.music.Pitch
@@ -16,7 +17,7 @@ infix fun String.at(seconds: ClosedFloatingPointRange<Double>) =
     PlayedNote(requireNotNull(Pitch.parse(this)) { "$this is not a note" }, seconds)
 
 /** What the tuner shows for one frame of sound, with its [middle] in seconds. */
-class Reading(val middle: Double, val note: Note?)
+class Reading(val middle: Double, val note: Note?, val inTune: Boolean)
 
 /**
  * The file [name].mp3 of the test resources, made by tools/add-recording.sh, which also gives the
@@ -41,11 +42,11 @@ class Recording(
         val sound = decode()
         val detector = listener.method.createDetector(SAMPLE_RATE)
         val tracker = PitchTracker()
-        val strings = listener.setup(setup).notes
+        val model = TunerModel()
+        model.choose(listener, listener.setup(setup))
         return (0..sound.size - detector.frameSize step HOP).map { from ->
-            val frequency = tracker.add(detector.detect(sound.copyOfRange(from, from + detector.frameSize)))
-            val note = frequency?.let { hz -> listener.method.target(hz, strings, A4)?.let { Note(it, hz, A4) } }
-            Reading((from + detector.frameSize / 2.0) / SAMPLE_RATE, note)
+            model.onPitch(tracker.add(detector.detect(sound.copyOfRange(from, from + detector.frameSize))))
+            Reading((from + detector.frameSize / 2.0) / SAMPLE_RATE, model.note.takeIf { model.sounding }, model.inTune)
         }
     }
 
@@ -71,8 +72,6 @@ class Recording(
     }
 
     private companion object {
-        const val A4 = 440
-
         /** The same as in AudioInput. */
         const val SAMPLE_RATE = 48_000
         const val HOP = 2048

@@ -50,6 +50,15 @@ class RecordingTest(private val recording: Recording, private val listener: Inst
         })
     }
 
+    @Test
+    fun greenDoesNotFlicker() {
+        val flickering = recording.notes.mapNotNull { played ->
+            val times = during(played).zipWithNext().filter { (a, b) -> a.inTune && !b.inTune }.map { it.second.time() }
+            "${played.seconds} s, ${played.pitch}: green went out at $times".takeIf { times.size > MAX_GREEN_LOST }
+        }
+        report("of ${recording.notes.size} notes flicker", flickering)
+    }
+
     private fun during(played: PlayedNote) = readings.filter { it.middle in played.seconds }
 
     private fun Note.matches(played: PlayedNote) = pitch == played.pitch && abs(cents) <= MAX_CENTS
@@ -79,6 +88,9 @@ class RecordingTest(private val recording: Recording, private val listener: Inst
 
         /** Share of the frames between notes in which something else may be heard. */
         private const val MAX_STRAY = 0.2
+
+        /** Times per note. It may slide out of tune, or drop out once near the end. */
+        private const val MAX_GREEN_LOST = 2
 
         @JvmStatic
         @Parameterized.Parameters(name = "{0}, {1}")
