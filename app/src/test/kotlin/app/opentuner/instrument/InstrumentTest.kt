@@ -66,6 +66,7 @@ class InstrumentTest {
     fun summariesNameTheNotes() {
         assertEquals("F3–E6", Instrument.KALIMBA.run { summary(setup("KEYS_21")) })
         assertEquals("DADF♯AD", Instrument.GUITAR.run { summary(setup("OPEN_D")) })
+        assertEquals("", Instrument.CHROMATIC.run { summary(setup(null)) })
     }
 
     /** Setups are saved by id, and marks and locks are kept by note. */

@@ -11,14 +11,18 @@ package app.opentuner.pitch
  * start sharp and then settle. So the note is found with all of them, then measured again with
  * only the lowest ones.
  *
- * Notes below [lowestHz] are not found.
+ * Notes below [lowestHz] are not found. One above [highestHz] is taken for its overtone and read
+ * an octave or more too low, unless [ignoreHigher] is set.
  */
-class StringDetector(private val sampleRate: Int, private val lowestHz: Double) : PitchDetector {
+class StringDetector(
+    private val sampleRate: Int, private val lowestHz: Double, private val highestHz: Double,
+    private val ignoreHigher: Boolean = false,
+) : PitchDetector {
     override val frameSize = 8192
 
     private val window = hannWindow(frameSize)
     private val fft = Fft(2 * frameSize)
-    private val shortest = (sampleRate / MAX_HZ).toInt()
+    private val shortest = (sampleRate / highestHz).toInt()
     private val longest = (sampleRate / lowestHz).toInt()
 
     /** Autocorrelation of the window, to undo its effect on that of the signal. */
@@ -31,26 +35,33 @@ class StringDetector(private val sampleRate: Int, private val lowestHz: Double) 
     override fun detect(frame: FloatArray): Tone? {
         fft.transform(frame, window)
         for (i in spectrum.indices) spectrum[i] = fft.re[i] * fft.re[i] + fft.im[i] * fft.im[i]
-        val power = correlate(HIGH_CUT_HZ)
+        val power = correlate(highestHz * HIGH_CUT_RATIO)
         if (power < MIN_POWER) return null
 
         // Skip the peak at zero, then take the first peak about as high as the highest one:
         // later ones are multiples of the period.
         var start = 1
         while (start <= longest && correlation[start] > 0) start++
-        start = maxOf(start, shortest)
+        if (!ignoreHigher) start = maxOf(start, shortest)
         val peaks = (start..longest).filter {
             correlation[it] > correlation[it - 1] && correlation[it] >= correlation[it + 1]
         }
-        val highest = peaks.maxOfOrNull { correlation[it] } ?: return null
+        val highest = peaks.maxOfOrNull(::height) ?: return null
         if (highest < MIN_CLARITY) return null
-        val peak = peaks.first { correlation[it] >= highest * SAME_HEIGHT }
+        val peak = peaks.first { height(it) >= highest * SAME_HEIGHT }
+        if (peak < shortest) return null
 
         correlate(sampleRate.toDouble() / peak * MEASURED_PARTIALS)
         val near = maxOf(1, peak / 30)
         val exact = (peak - near..minOf(longest, peak + near)).maxBy { correlation[it] }
         val period = vertex(exact, correlation[exact - 1], correlation[exact], correlation[exact + 1])
         return Tone(sampleRate / period, power)
+    }
+
+    /** Height of the peak at [lag], whose top may fall between two samples. */
+    private fun height(lag: Int): Double {
+        val top = vertex(lag, correlation[lag - 1], correlation[lag], correlation[lag + 1])
+        return correlation[lag] + (correlation[lag + 1] - correlation[lag - 1]) * (top - lag) / 4
     }
 
     /**
@@ -77,14 +88,11 @@ class StringDetector(private val sampleRate: Int, private val lowestHz: Double) 
     }
 
     private companion object {
-        /** Above the E5 of a violin tuned well too high. */
-        const val MAX_HZ = 1000.0
-
         /** The low cut is just under the lowest note. */
         const val LOW_CUT_RATIO = 0.94
 
-        /** Leaves a high string at least three partials, which tell it from its octave. */
-        const val HIGH_CUT_HZ = 2400.0
+        /** Leaves notes up to 0.8 times the highest three partials, which tell them from their octave. */
+        const val HIGH_CUT_RATIO = 2.4
 
         /** The note and its first overtones; the half falls between two of them. */
         const val MEASURED_PARTIALS = 4.5

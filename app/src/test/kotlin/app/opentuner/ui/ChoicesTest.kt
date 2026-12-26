@@ -104,6 +104,21 @@ class ChoicesTest {
     }
 
     @Test
+    fun chromaticShowsKeysAndNeverResults() {
+        inApp { scenario ->
+            chooseInstrument("Kalimba", "Chromatic")
+            compose.onNodeWithText("All notes").assertIsDisplayed().assertHasNoClickAction()
+            drawing("Play a note").assertIsDisplayed()
+            scenario.onActivity { activity ->
+                val model = ViewModelProvider(activity)[TunerModel::class.java]
+                repeat(TunerModel.READINGS_TO_MARK) { model.onPitch(277.2) }
+            }
+            drawing("Piano keys").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Clear results").assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun resetAppearsWithResultsAndClearsThem() {
         inApp { scenario ->
             val reset = compose.onNodeWithContentDescription("Clear results")
