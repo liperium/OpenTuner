@@ -28,6 +28,23 @@ phone, use `gradle installDebug`.
 The button, menus and drawing follow from the entry. An instrument without strings also needs its own
 `TuningMethod`, and maybe a detector in `pitch`.
 
+## Add a recording
+
+`RecordingTest` plays real recordings to the tuner. They prove that a note is recognised, not that it is
+accurate, so the instrument need not be perfectly in tune.
+
+1. Record one note at a time, with a short pause after each. Any format works. A raw microphone is best:
+   many recorder apps remove noise.
+2. Convert it. This removes the metadata and prints the gain, which keeps the original level:
+
+       nix-shell -p ffmpeg --run "tools/add-recording.sh input.m4a ukulele-high-g"
+
+3. Add an entry to `RECORDINGS` in `Recordings.kt`: the name, the instrument, the id of its tuning, the
+   gain, and which note sounds when, in seconds. Start each note at the pluck and end it before it fades.
+4. Run `gradle testDebugUnitTest --tests '*RecordingTest*'`.
+
+The recording becomes public, so leave out voices. Keep it under 30 seconds: that is about 120 KB.
+
 ## What fits
 
 Open Tuner stays small: one screen that tunes instruments. It has no internet permission, accounts, ads

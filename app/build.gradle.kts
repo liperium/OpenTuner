@@ -66,4 +66,5 @@ dependencies {
     testImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("com.googlecode.soundlibs:jlayer:1.0.1.4") // Decodes the MP3 test recordings. LGPL 2.1, not in the app.
 }
