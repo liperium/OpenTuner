@@ -68,4 +68,13 @@
     <string name="paste_other_instrument">L’accordage copié est pour un autre instrument</string>
     <string name="paste_string_count" tools:ignore="PluralsCandidate">Un accordage compte de 1 à %1$d cordes</string>
     <string name="paste_out_of_range">Les notes doivent être comprises entre %1$s et %2$s</string>
+    <string name="settings">Réglages</string>
+    <string name="a4_value">A4 = %1$d\u00a0Hz</string>
+    <string name="lower_a4">Baisser le A4</string>
+    <string name="raise_a4">Monter le A4</string>
+    <string name="reset_a4">Revenir à %1$d\u00a0Hz</string>
+    <string name="about">À propos</string>
+    <string name="version_and_license">Version %1$s, licence MIT</string>
+    <string name="source_code">Code source</string>
+    <string name="close">Fermer</string>
 </resources>
