@@ -2,12 +2,12 @@ Open Tuner est un petit accordeur tout simple. Choisissez un instrument, jouez u
 
 <b>Instruments</b>
 <ul>
-<li>Kalimba : 17 ou 21 lames, en C</li>
-<li>Guitare : standard, demi-ton plus bas, D standard, drop D, drop C, DADGAD, ouvert en G, ouvert en D</li>
-<li>Basse : standard, drop D, D standard, 5 cordes</li>
+<li>Kalimba : 17 ou 21 touches, en C</li>
+<li>Guitare : standard, demi-ton plus bas, standard en D, drop D, drop C, DADGAD, open G, open D</li>
+<li>Basse : standard, drop D, standard en D, 5 cordes</li>
 <li>Ukulélé : G aigu, G grave, accordage en D, baryton</li>
 <li>Violon, alto, violoncelle et mandoline : standard</li>
-<li>Banjo à 5 cordes : ouvert en G, double C, ouvert en D</li>
+<li>Banjo à 5 cordes : open G, double C, open D</li>
 <li>Mode chromatique pour tout le reste</li>
 </ul>
 

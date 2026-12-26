@@ -55,7 +55,7 @@ class FrenchTest {
     fun theMainScreenIsInFrench() {
         inApp { scenario ->
             drawing("Pincez une lame").assertIsDisplayed()
-            drawing("Kalimba, 21 lames, notes justes\u00a0: 0 sur 21").assertIsDisplayed()
+            drawing("Kalimba, 21 touches, notes justes\u00a0: 0 sur 21").assertIsDisplayed()
             scenario.onActivity { ViewModelProvider(it)[TunerModel::class.java].onPitch(442.0) }
             drawing("A4, Trop haut").assertIsDisplayed()
         }
