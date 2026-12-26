@@ -1,6 +1,7 @@
 package app.opentuner.instrument
 
 import app.opentuner.music.Pitch
+import app.opentuner.music.STANDARD_A4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -88,7 +89,7 @@ class InstrumentTest {
     fun guitarAimsForTheNearestString() {
         val strings = notes(Instrument.GUITAR, "D_STANDARD")
         // E2 is two semitones above the low D string, not a note of its own.
-        assertEquals(Pitch(38), StringMethod.Default.target(82.4, strings))
-        assertNull(StringMethod.Default.target(880.0, strings))
+        assertEquals(Pitch(38), StringMethod.Default.target(82.4, strings, STANDARD_A4))
+        assertNull(StringMethod.Default.target(880.0, strings, STANDARD_A4))
     }
 }

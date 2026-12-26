@@ -35,12 +35,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
+        model.tuneTo(settings.a4)
         showSaved(settings.instrument)
         micAllowed = hasMic()
         setContent {
             TunerTheme {
                 if (micAllowed) {
-                    TunerScreen(model, ::chooseInstrument, ::chooseSetup, ::saveTuning, ::deleteTuning)
+                    TunerScreen(model, ::chooseInstrument, ::chooseSetup, ::saveTuning, ::deleteTuning, ::tuneTo)
                 } else {
                     PermissionScreen(::askForMic)
                 }
@@ -82,6 +83,11 @@ class MainActivity : ComponentActivity() {
     private fun deleteTuning(setup: Setup) {
         settings.deleteCustomSetup(model.instrument, setup.id)
         showSaved(model.instrument)
+    }
+
+    private fun tuneTo(a4: Int) {
+        settings.a4 = a4
+        model.tuneTo(a4)
     }
 
     private fun showSaved(instrument: Instrument) {

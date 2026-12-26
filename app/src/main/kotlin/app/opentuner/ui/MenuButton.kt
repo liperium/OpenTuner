@@ -12,12 +12,13 @@ import androidx.compose.ui.Modifier
 @Composable
 fun <T> MenuButton(
     choices: List<T>, current: T, label: @Composable (T) -> String, onChosen: (T) -> Unit, modifier: Modifier = Modifier,
-    icon: ((T) -> Int)? = null, detail: ((T) -> String)? = null, own: OwnChoices<T>? = null,
+    icon: ((T) -> Int)? = null, detail: ((T) -> String)? = null, editing: ChoiceEditing<T>? = null,
+    action: MenuAction? = null,
     button: @Composable (open: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         button { open = true }
-        ChoiceMenu(open, choices, current, label, onChosen, onDismiss = { open = false }, icon, detail, own)
+        ChoiceMenu(open, choices, current, label, onChosen, onDismiss = { open = false }, icon, detail, editing, action)
     }
 }

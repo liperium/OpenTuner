@@ -6,14 +6,21 @@ import app.opentuner.instrument.Instrument
 import app.opentuner.instrument.Setup
 import app.opentuner.instrument.readSetups
 import app.opentuner.instrument.writeSetups
+import app.opentuner.music.A4_RANGE
+import app.opentuner.music.STANDARD_A4
 
-/** Remembers the instrument, and for each one its setup and the tunings that the player made. */
+/** Remembers A4, the instrument, and for each one its setup and the tunings that the player made. */
 class Settings(private val preferences: SharedPreferences) {
     var instrument: Instrument
         get() = preferences.getString(INSTRUMENT, null).let { saved ->
             Instrument.entries.find { it.name == saved } ?: Instrument.KALIMBA
         }
         set(value) = preferences.edit { putString(INSTRUMENT, value.name) }
+
+    /** The frequency of A4, in Hz. */
+    var a4: Int
+        get() = preferences.getInt(A4, STANDARD_A4).takeIf { it in A4_RANGE } ?: STANDARD_A4
+        set(value) = preferences.edit { putInt(A4, value) }
 
     /** The saved setup, or the default one if it was deleted. */
     fun setup(instrument: Instrument): Setup {
@@ -46,5 +53,8 @@ class Settings(private val preferences: SharedPreferences) {
 
     private companion object {
         const val INSTRUMENT = "instrument"
+
+        /** The dot keeps it apart from the names of instruments. */
+        const val A4 = "a4.hz"
     }
 }

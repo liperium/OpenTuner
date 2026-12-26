@@ -1,11 +1,13 @@
 package app.opentuner.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,10 +22,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.opentuner.R
 
-/** Lets the player add choices to a menu, and edit those that [canEdit] tells. */
-class OwnChoices<T>(
-    @param:StringRes val addLabel: Int, val onAdd: () -> Unit, val canEdit: (T) -> Boolean, val onEdit: (T) -> Unit,
-)
+/** Lets the player edit the choices of a menu that [canEdit] tells. */
+class ChoiceEditing<T>(val canEdit: (T) -> Boolean, val onEdit: (T) -> Unit)
+
+/** A last item in a menu that does something else than choose. */
+class MenuAction(@param:StringRes val label: Int, @param:DrawableRes val icon: Int, val onClick: () -> Unit)
 
 /**
  * A pop-up list with the current choice ticked. [label] gives the name of a choice, [icon] a
@@ -33,12 +36,13 @@ class OwnChoices<T>(
 fun <T> ChoiceMenu(
     expanded: Boolean, choices: List<T>, current: T, label: @Composable (T) -> String,
     onChosen: (T) -> Unit, onDismiss: () -> Unit,
-    icon: ((T) -> Int)? = null, detail: ((T) -> String)? = null, own: OwnChoices<T>? = null,
+    icon: ((T) -> Int)? = null, detail: ((T) -> String)? = null, editing: ChoiceEditing<T>? = null,
+    action: MenuAction? = null,
 ) {
     DropdownMenu(expanded, onDismiss) {
         choices.forEach { choice ->
             val isCurrent = choice == current
-            val canEdit = own != null && own.canEdit(choice)
+            val canEdit = editing != null && editing.canEdit(choice)
             DropdownMenuItem(
                 text = { MenuText(label(choice), detail?.invoke(choice)) },
                 modifier = Modifier.semantics { selected = isCurrent },
@@ -49,7 +53,7 @@ fun <T> ChoiceMenu(
                             if (isCurrent) MenuIcon(R.drawable.ic_check)
                             if (canEdit) EditButton(label(choice)) {
                                 onDismiss()
-                                own.onEdit(choice)
+                                editing.onEdit(choice)
                             }
                         }
                     }
@@ -60,14 +64,21 @@ fun <T> ChoiceMenu(
                 },
             )
         }
-        if (own != null) DropdownMenuItem(
-            text = { Text(stringResource(own.addLabel)) },
-            trailingIcon = { MenuIcon(R.drawable.ic_add) },
-            onClick = {
-                onDismiss()
-                own.onAdd()
-            },
-        )
+        if (action != null) {
+            // Its icon goes in line with those of the choices, which then need setting apart.
+            val inLine = icon != null
+            val actionIcon = @Composable { MenuIcon(action.icon) }
+            if (inLine) HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(action.label)) },
+                leadingIcon = actionIcon.takeIf { inLine },
+                trailingIcon = actionIcon.takeIf { !inLine },
+                onClick = {
+                    onDismiss()
+                    action.onClick()
+                },
+            )
+        }
     }
 }
 

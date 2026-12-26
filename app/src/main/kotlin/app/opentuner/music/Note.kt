@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 
 enum class Tuning { LOW, IN_TUNE, HIGH }
 
-/** An equal-tempered note, identified by its MIDI number (A4 = 69 = 440 Hz). */
+/** An equal-tempered note, identified by its MIDI number (A4 = 69). */
 @JvmInline
 value class Pitch(val midi: Int) {
     val name get() = NAMES[midi.mod(12)]
@@ -17,13 +17,16 @@ value class Pitch(val midi: Int) {
     /** Engraved octave dots: above the number when positive, below it when negative. */
     val dots get() = octave - 4
 
-    /** How many cents [frequency] is above this pitch. */
-    fun centsTo(frequency: Double) = (69 + 12 * log2(frequency / 440.0) - midi) * 100
+    /** How many cents [frequency] is above this pitch, when A4 is at [a4] Hz. */
+    fun centsTo(frequency: Double, a4: Int) = (midiOf(frequency, a4) - midi) * 100
 
     override fun toString() = "$name$octave"
 
     companion object {
-        fun nearest(frequency: Double) = Pitch((69 + 12 * log2(frequency / 440.0)).roundToInt())
+        fun nearest(frequency: Double, a4: Int) = Pitch(midiOf(frequency, a4).roundToInt())
+
+        /** The MIDI number of [frequency], with a fraction when it is between two notes. */
+        private fun midiOf(frequency: Double, a4: Int) = 69 + 12 * log2(frequency / a4)
 
         /** Reads what [toString] gives, or null. Also takes # for ♯. */
         fun parse(text: String): Pitch? {
@@ -37,9 +40,9 @@ value class Pitch(val midi: Int) {
     }
 }
 
-/** A sound compared with the [pitch] it is meant to be. */
-data class Note(val pitch: Pitch, val frequency: Double) {
-    val cents = pitch.centsTo(frequency)
+/** A sound compared with the [pitch] it is meant to be, when A4 is at [a4] Hz. */
+data class Note(val pitch: Pitch, val frequency: Double, val a4: Int) {
+    val cents = pitch.centsTo(frequency, a4)
     val tuning
         get() = when {
             cents < -IN_TUNE_CENTS -> Tuning.LOW

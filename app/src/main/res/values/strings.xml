@@ -67,4 +67,13 @@
     <string name="paste_other_instrument">The copied tuning is for another instrument</string>
     <string name="paste_string_count" tools:ignore="PluralsCandidate">A tuning has 1 to %1$d strings</string>
     <string name="paste_out_of_range">Notes must be from %1$s to %2$s</string>
+    <string name="settings">Settings</string>
+    <string name="a4_value">A4 = %1$d Hz</string>
+    <string name="lower_a4">Lower A4</string>
+    <string name="raise_a4">Raise A4</string>
+    <string name="reset_a4">Back to %1$d Hz</string>
+    <string name="about">About</string>
+    <string name="version_and_license">Version %1$s, MIT license</string>
+    <string name="source_code">Source code</string>
+    <string name="close">Close</string>
 </resources>

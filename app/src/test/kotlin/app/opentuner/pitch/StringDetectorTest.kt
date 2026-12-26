@@ -4,6 +4,7 @@ import app.opentuner.instrument.ChromaticMethod
 import app.opentuner.instrument.Instrument
 import app.opentuner.instrument.StringMethod
 import app.opentuner.instrument.TuningMethod
+import app.opentuner.music.A4_RANGE
 import app.opentuner.music.Pitch
 import java.util.Random
 import kotlin.math.PI
@@ -86,6 +87,20 @@ class StringDetectorTest {
     }
 
     @Test
+    fun everyStringIsHeardAtTheExtremesOfA4() {
+        for (a4 in listOf(A4_RANGE.first, A4_RANGE.last)) {
+            for ((pitch, method) in strings) {
+                for (offset in listOf(-49, 0, 49)) {
+                    val hz = a4 * 2.0.pow((pitch.midi - 69 + offset / 100.0) / 12)
+                    for ((name, levels) in timbres) {
+                        assertReads(hz, string(hz, levels), 2.0, "$pitch, $offset cents, $name, A4 = $a4", method)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     fun stiffStringsStayWithinTheInTuneZone() {
         for ((pitch, method) in strings) {
             val hz = 440 * 2.0.pow((pitch.midi - 69) / 12.0)
@@ -129,6 +144,22 @@ class StringDetectorTest {
                 val hz = 440 * 2.0.pow((pitch.midi - 69 + offset / 100.0) / 12)
                 for ((name, levels) in timbres + ("pure, as a flute" to listOf(1.0))) {
                     assertReads(hz, string(hz, levels), 2.0, "$pitch, $offset cents, $name", ChromaticMethod)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun chromaticReadsItsLimitsAtTheExtremesOfA4() {
+        for (a4 in listOf(A4_RANGE.first, A4_RANGE.last)) {
+            for (pitch in listOf(semitones.first(), semitones.last())) {
+                for (offset in listOf(-49, -10, 0, 49)) {
+                    val hz = a4 * 2.0.pow((pitch.midi - 69 + offset / 100.0) / 12)
+                    for ((name, levels) in timbres + ("pure, as a flute" to listOf(1.0))) {
+                        assertReads(
+                            hz, string(hz, levels), 2.0, "$pitch, $offset cents, $name, A4 = $a4", ChromaticMethod,
+                        )
+                    }
                 }
             }
         }
