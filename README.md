@@ -1,6 +1,6 @@
 # Open Tuner
 
-A small Android 12+ tuner with A4 = 440 Hz, for:
+A small Android 12+ tuner with A4 = 440 Hz, or anything from 415 to 466 Hz, for:
 
 - kalimba: 17 or 21 keys in C
 - guitar: standard, half step down, D standard, drop D, drop C, DADGAD, open G, open D
@@ -18,6 +18,7 @@ A small Android 12+ tuner with A4 = 440 Hz, for:
 - For string instruments, "Add tuning" at the end of the list makes your own. The pencil beside it
   edits or deletes it. Tunings are shared as text, such as `Open Tuner: guitar “CGCGCE” [C2 G2 C3 G3 C4 E4]`,
   which "Paste tuning" reads from the clipboard.
+- "Settings", at the end of the instruments, changes A4 for all of them. That clears their results.
 - String instruments aim for the nearest string. Tap a string to lock onto it.
 
 Audio is analysed in memory only, and the app has no internet permission.

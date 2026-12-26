@@ -80,8 +80,9 @@ private fun StringEditor(number: Int, note: Pitch, range: IntRange, onChange: (P
     }
 }
 
+/** An icon that changes a value by one step. */
 @Composable
-private fun EditorButton(
+fun EditorButton(
     icon: Int, description: String, enabled: Boolean, turned: Float = 0f, onClick: () -> Unit,
 ) {
     IconButton(onClick, Modifier.size(48.dp), enabled) {

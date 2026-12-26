@@ -1,10 +1,14 @@
 package app.opentuner
 
 import app.opentuner.instrument.Instrument
+import app.opentuner.instrument.customSetup
 import app.opentuner.music.Pitch
+import app.opentuner.music.STANDARD_A4
 import app.opentuner.music.Tuning
+import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class TunerModelTest {
@@ -107,6 +111,53 @@ class TunerModelTest {
         assertEquals(mapOf(c4 to Tuning.IN_TUNE), model.marks)
         choose(Instrument.GUITAR)
         choose(Instrument.GUITAR, "DROP_D")
+        assertEquals(none, model.marks)
+    }
+
+    @Test
+    fun everyInstrumentFollowsA4() {
+        val own = customSetup("CUSTOM_1", "", listOf(40, 46, 53).map(::Pitch))
+        for (a4 in listOf(415, 440, 442, 466)) {
+            model.tuneTo(a4)
+            for (instrument in Instrument.entries) {
+                val setups = instrument.setups + listOfNotNull(own.takeIf { instrument.method.customNotes != null })
+                for (setup in setups) {
+                    model.choose(instrument, setup)
+                    for (pitch in setup.notes.ifEmpty { (31..96).map(::Pitch) }) {
+                        val label = "$instrument ${setup.id} $pitch, A4 = $a4"
+                        model.onPitch(a4 * 2.0.pow((pitch.midi - 69 + 0.2) / 12))
+                        assertEquals(label, pitch, model.note?.pitch)
+                        assertEquals(label, 20.0, model.note!!.cents, 1e-6)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aLockedStringFollowsA4() {
+        choose(Instrument.GUITAR)
+        model.toggleLock(d2)
+        model.tuneTo(415)
+        assertEquals(d2, model.locked)
+        model.onPitch(73.416 * 415 / 440)
+        assertEquals(0.0, model.note!!.cents, 0.1)
+    }
+
+    @Test
+    fun aNewA4ClearsTheResultsOfEveryInstrument() {
+        hold(261.6)
+        choose(Instrument.GUITAR, "DROP_D")
+        hold(73.42)
+        model.tuneTo(STANDARD_A4) // As after a rotation.
+        assertEquals(mapOf(d2 to Tuning.IN_TUNE), model.marks)
+        model.tuneTo(442)
+        assertEquals(none, model.marks)
+        assertNull(model.note)
+        assertFalse(model.sounding)
+        assertEquals(Instrument.GUITAR, model.instrument)
+        assertEquals("DROP_D", model.setup.id)
+        choose(Instrument.KALIMBA)
         assertEquals(none, model.marks)
     }
 }

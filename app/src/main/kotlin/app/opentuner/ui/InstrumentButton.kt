@@ -11,10 +11,15 @@ import androidx.compose.ui.unit.dp
 import app.opentuner.R
 import app.opentuner.instrument.Instrument
 
-/** The icon of the current instrument. A tap lists them all. */
+/** The icon of the current instrument. A tap lists them all, then the settings. */
 @Composable
-fun InstrumentButton(current: Instrument, onChosen: (Instrument) -> Unit, modifier: Modifier = Modifier) {
-    MenuButton(Instrument.entries, current, { stringResource(it.label) }, onChosen, modifier, icon = { it.icon }) { open ->
+fun InstrumentButton(
+    current: Instrument, onChosen: (Instrument) -> Unit, onSettings: () -> Unit, modifier: Modifier = Modifier,
+) {
+    MenuButton(
+        Instrument.entries, current, { stringResource(it.label) }, onChosen, modifier, icon = { it.icon },
+        action = MenuAction(R.string.settings, R.drawable.ic_settings, onSettings),
+    ) { open ->
         FilledTonalIconButton(onClick = open, Modifier.size(48.dp)) {
             Icon(
                 painterResource(current.icon),

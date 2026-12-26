@@ -1,6 +1,7 @@
 package app.opentuner
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,6 +11,7 @@ import app.opentuner.instrument.Instrument
 import app.opentuner.instrument.Setup
 import app.opentuner.music.Note
 import app.opentuner.music.Pitch
+import app.opentuner.music.STANDARD_A4
 import app.opentuner.music.Tuning
 
 /** What the tuner screen shows. Survives rotation. */
@@ -17,6 +19,10 @@ class TunerModel : ViewModel() {
     var instrument by mutableStateOf(Instrument.KALIMBA)
         private set
     var setup by mutableStateOf(instrument.setup(null))
+        private set
+
+    /** The frequency of A4 that every note is compared with, in Hz. */
+    var a4 by mutableIntStateOf(STANDARD_A4)
         private set
 
     /** The tunings that the player made for the current instrument. */
@@ -53,6 +59,14 @@ class TunerModel : ViewModel() {
         clearNote()
     }
 
+    fun tuneTo(a4: Int) {
+        // Also called when the activity is recreated, which must not lose the results.
+        if (a4 == this.a4) return
+        this.a4 = a4
+        marksByInstrument.values.forEach { it.clear() }
+        clearNote()
+    }
+
     /** Locks onto [pitch], or unlocks it if it was already locked. */
     fun toggleLock(pitch: Pitch) {
         locked = pitch.takeIf { it != locked }
@@ -60,13 +74,13 @@ class TunerModel : ViewModel() {
     }
 
     fun onPitch(frequency: Double?) {
-        val target = frequency?.let { locked ?: instrument.method.target(it, setup.notes) }
+        val target = frequency?.let { locked ?: instrument.method.target(it, setup.notes, a4) }
         sounding = target != null
         if (frequency == null || target == null) {
             held = 0
             return
         }
-        val heard = Note(target, frequency)
+        val heard = Note(target, frequency, a4)
         held = if (target == note?.pitch) held + 1 else 1
         note = heard
         if (held >= READINGS_TO_MARK && target in setup.notes) currentMarks[target] = heard.tuning
