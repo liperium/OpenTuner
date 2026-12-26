@@ -36,6 +36,11 @@ The APK is `app/build/outputs/apk/release/app-release.apk`. Install it over USB 
 To add a tuning, add a `Setup` in `Instrument.kt`. To add a string instrument, add an entry there with an
 icon in `res/drawable`; the button, menus and drawing follow from it.
 
+## Contributing
+
+Tunings, instruments and fixes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report bugs in the
+[issues](https://github.com/liperium/OpenTuner/issues).
+
 ## Signing
 
 The release key is `release.jks`, with its password in `keystore.properties`. Both are gitignored:

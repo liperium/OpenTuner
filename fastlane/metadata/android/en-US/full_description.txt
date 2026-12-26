@@ -1,0 +1,25 @@
+Open Tuner is a small, simple tuner. Pick an instrument, play a note, and the dial shows whether it is too low, too high or in tune.
+
+<b>Instruments</b>
+<ul>
+<li>Kalimba: 17 or 21 keys in C</li>
+<li>Guitar: standard, half step down, D standard, drop D, drop C, DADGAD, open G, open D</li>
+<li>Bass: standard, drop D, D standard, 5-string</li>
+<li>Ukulele: high G, low G, D tuning, baritone</li>
+<li>Violin, viola, cello and mandolin: standard</li>
+<li>5-string banjo: open G, double C, open D</li>
+<li>Chromatic mode for everything else</li>
+</ul>
+
+<b>Features</b>
+<ul>
+<li>A drawing of the instrument keeps the last result of each note, so you see what is left to tune</li>
+<li>Finds the string you play by itself; tap a string to lock onto it</li>
+<li>Your own tunings, which you can share as text</li>
+<li>Adjustable A4, from 415 to 466 Hz</li>
+<li>In English and French</li>
+</ul>
+
+<b>Privacy</b>
+
+The microphone is the only permission. Sound is analysed in memory and is never saved or sent: the app has no internet permission. No ads, no accounts, no tracking.
