@@ -30,7 +30,7 @@ object TineMethod : TuningMethod {
  */
 class StringMethod private constructor(private val lowestHz: Double) : TuningMethod {
     override val canLock = true
-    override fun createDetector(sampleRate: Int) = StringDetector(sampleRate, lowestHz)
+    override fun createDetector(sampleRate: Int) = StringDetector(sampleRate, lowestHz, HIGHEST_HZ)
     override fun target(frequency: Double, notes: List<Pitch>) = notes
         .minByOrNull { abs(it.centsTo(frequency)) }
         ?.takeIf { abs(it.centsTo(frequency)) <= FARTHEST_CENTS }
@@ -38,10 +38,27 @@ class StringMethod private constructor(private val lowestHz: Double) : TuningMet
     companion object {
         private const val FARTHEST_CENTS = 700.0
 
+        /** Above the E5 of a violin tuned well too high. */
+        private const val HIGHEST_HZ = 1000.0
+
         /** Reaches well below a low C2, but not down to the rumble that phones pick up. */
         val Default = StringMethod(lowestHz = 48.0)
 
         /** Reaches well below the B0 of a 5-string bass. */
         val Bass = StringMethod(lowestHz = 24.0)
     }
+}
+
+/** Names the nearest semitone to any sound with a pitch, from G1 to C7. */
+object ChromaticMethod : TuningMethod {
+    override val canLock = false
+    override fun createDetector(sampleRate: Int) =
+        StringDetector(sampleRate, LOWEST_HZ, HIGHEST_HZ, ignoreHigher = true)
+    override fun target(frequency: Double, notes: List<Pitch>) = Pitch.nearest(frequency)
+
+    /** Below a flat G1. */
+    private const val LOWEST_HZ = 46.0
+
+    /** Enough above C7 (2093 Hz) to hear three partials of it. */
+    private const val HIGHEST_HZ = 2700.0
 }

@@ -41,4 +41,8 @@
     <string name="change_tuning">Change tuning</string>
     <string name="reset">Clear results</string>
     <string name="drawing_description">%1$s, %2$s, in tune: %3$d of %4$d</string>
+    <string name="chromatic">Chromatic</string>
+    <string name="all_notes">All notes</string>
+    <string name="play_note">Play a note</string>
+    <string name="keys_description">Piano keys, lit by the note being played</string>
 </resources>

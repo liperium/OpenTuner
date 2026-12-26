@@ -89,6 +89,15 @@ class TunerModelTest {
     }
 
     @Test
+    fun chromaticNamesAnyNoteWithoutMarkingIt() {
+        choose(Instrument.CHROMATIC)
+        hold(1108.7)
+        assertEquals("C♯6", model.note?.pitch.toString())
+        assertEquals(Tuning.IN_TUNE, model.note?.tuning)
+        assertEquals(none, model.marks)
+    }
+
+    @Test
     fun marksArePerInstrumentAndClearedByANewTuning() {
         hold(261.6)
         choose(Instrument.GUITAR)

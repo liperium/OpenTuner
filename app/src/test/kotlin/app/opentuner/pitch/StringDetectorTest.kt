@@ -1,8 +1,10 @@
 package app.opentuner.pitch
 
+import app.opentuner.instrument.ChromaticMethod
 import app.opentuner.instrument.Instrument
 import app.opentuner.instrument.StringMethod
 import app.opentuner.instrument.TuningMethod
+import app.opentuner.music.Pitch
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.abs
@@ -111,9 +113,47 @@ class StringDetectorTest {
 
     @Test
     fun silenceAndNoiseGiveNoReading() {
-        for (method in listOf(StringMethod.Default, StringMethod.Bass)) {
+        for (method in listOf(StringMethod.Default, StringMethod.Bass, ChromaticMethod)) {
             assertEquals(emptyList<Double>(), readings(FloatArray(rate), method))
             for (seed in 1L..20L) assertEquals(emptyList<Double>(), readings(noise(0.01, seed), method))
+        }
+    }
+
+    /** From G1 to C7, a semitone apart. */
+    private val semitones = (31..96).map(::Pitch)
+
+    @Test
+    fun chromaticReadsEverySemitoneWithinTwoCents() {
+        for (pitch in semitones) {
+            for (offset in listOf(-49, 0, 27)) {
+                val hz = 440 * 2.0.pow((pitch.midi - 69 + offset / 100.0) / 12)
+                for ((name, levels) in timbres + ("pure, as a flute" to listOf(1.0))) {
+                    assertReads(hz, string(hz, levels), 2.0, "$pitch, $offset cents, $name", ChromaticMethod)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun chromaticReadsBrightStiffStrings() {
+        val bright = List(16) { 1.0 / (1 + 0.15 * it) }
+        for (pitch in semitones) {
+            val hz = 440 * 2.0.pow((pitch.midi - 69) / 12.0)
+            assertReads(hz, string(hz, bright, stiffness = 1e-4), 3.0, "$pitch, bright", ChromaticMethod)
+        }
+    }
+
+    /** Rather than reading them an octave too low. */
+    @Test
+    fun chromaticIgnoresNotesAboveItsRange() {
+        for (hz in listOf(3000.0, 3136.0, 3520.0, 4186.0, 5000.0)) {
+            for ((name, levels) in timbres + ("pure" to listOf(1.0))) {
+                assertEquals("$hz, $name", emptyList<Double>(), readings(string(hz, levels), ChromaticMethod))
+            }
+        }
+        // Near the limit there may be a reading, but only a right one.
+        for (hz in listOf(2650.0, 2750.0, 2800.0, 2850.0, 2900.0)) {
+            for (reading in readings(string(hz, listOf(1.0)), ChromaticMethod)) assertEquals(hz, reading, 5.0)
         }
     }
 }

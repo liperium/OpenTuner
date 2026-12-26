@@ -5,11 +5,11 @@ import androidx.annotation.StringRes
 import app.opentuner.R
 import app.opentuner.music.Pitch
 
-/** A size or tuning of an instrument. [notes] go from left to right as drawn. */
+/** A size or tuning of an instrument. [notes] go from left to right as drawn; none means any note. */
 class Setup(val id: String, @param:StringRes val label: Int, val notes: List<Pitch>)
 
 /** How an instrument is drawn. */
-enum class Look { TINES, FRETTED, FRETLESS }
+enum class Look { TINES, FRETTED, FRETLESS, KEYS }
 
 /** To add a string instrument, add it here with an icon. The defaults suit a plucked one with frets. */
 enum class Instrument(
@@ -94,6 +94,13 @@ enum class Instrument(
     MANDOLIN(
         R.string.mandolin, R.drawable.ic_mandolin,
         setups = listOf(Setup("STANDARD", R.string.standard, strings(55, 62, 69, 76))),
+    ),
+    CHROMATIC(
+        R.string.chromatic, R.drawable.ic_chromatic,
+        setups = listOf(Setup("ALL", R.string.all_notes, notes = emptyList())),
+        look = Look.KEYS,
+        method = ChromaticMethod,
+        prompt = R.string.play_note,
     );
 
     fun setup(id: String?) =
@@ -102,7 +109,7 @@ enum class Instrument(
     /** The notes of [setup] in short: "DADGBE", or "F3–E6" for the many tines of a kalimba. */
     fun summary(setup: Setup) = when (look) {
         Look.TINES -> setup.notes.sortedBy { it.midi }.let { "${it.first()}–${it.last()}" }
-        Look.FRETTED, Look.FRETLESS -> setup.notes.joinToString("") { it.name }
+        Look.FRETTED, Look.FRETLESS, Look.KEYS -> setup.notes.joinToString("") { it.name }
     }
 }
 

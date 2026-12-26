@@ -22,7 +22,7 @@ import app.opentuner.music.Tuning
 fun InstrumentPanel(model: TunerModel, modifier: Modifier) {
     val instrument = model.instrument
     val notes = model.setup.notes
-    val description = stringResource(
+    val description = if (notes.isEmpty()) stringResource(R.string.keys_description) else stringResource(
         R.string.drawing_description,
         stringResource(instrument.label),
         stringResource(model.setup.label),
@@ -52,5 +52,6 @@ fun InstrumentPanel(model: TunerModel, modifier: Modifier) {
         Look.FRETTED, Look.FRETLESS -> StringsDrawing(
             notes, frets = instrument.look == Look.FRETTED, model.marks, playing, model.locked, drawing,
         )
+        Look.KEYS -> KeysDrawing(playing, drawing)
     }
 }

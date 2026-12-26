@@ -8,6 +8,7 @@ A small Android 12+ tuner with A4 = 440 Hz, for:
 - ukulele: high G, low G, D tuning, baritone
 - violin, viola, cello and mandolin: standard
 - 5-string banjo: open G, double C, open D
+- anything else, such as a voice, flute or piano: chromatic, from G1 to C7
 
 ## Use
 
