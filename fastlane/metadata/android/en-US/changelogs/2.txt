@@ -1,0 +1,6 @@
+- Bass, ukulele, violin, viola, cello, banjo and mandolin, and more guitar tunings
+- Chromatic mode for any other instrument, or a voice
+- Make and share your own tunings
+- Adjustable A4, from 415 to 466 Hz
+- Hears much quieter strings, such as an unplugged electric guitar, with a steadier reading
+- French, a new design and a new icon

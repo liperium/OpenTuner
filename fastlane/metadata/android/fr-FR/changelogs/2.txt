@@ -1,0 +1,6 @@
+- Basse, ukulélé, violon, alto, violoncelle, banjo et mandoline, et d'autres accordages de guitare
+- Mode chromatique pour tout autre instrument, ou la voix
+- Créez et partagez vos propres accordages
+- La4 réglable, de 415 à 466 Hz
+- Entend des cordes bien plus faibles, comme une guitare électrique non branchée, avec une lecture plus stable
+- En français, avec une nouvelle présentation et une nouvelle icône
