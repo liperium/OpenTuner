@@ -31,11 +31,14 @@ class StringDetector(
     }
     private val correlation = DoubleArray(longest + 2)
     private val spectrum = DoubleArray(frameSize + 1)
+    private val noiseFilter = NoiseFilter(spectrum.size)
 
     override fun detect(frame: FloatArray): Tone? {
         fft.transform(frame, window)
         for (i in spectrum.indices) spectrum[i] = fft.re[i] * fft.re[i] + fft.im[i] * fft.im[i]
-        val power = correlate(highestHz * HIGH_CUT_RATIO)
+        val highCut = highestHz * HIGH_CUT_RATIO
+        noiseFilter.apply(spectrum, bin(highCut))
+        val power = correlate(highCut)
         if (power < MIN_POWER) return null
 
         // Skip the peak at zero, then take the first peak about as high as the highest one:
@@ -69,8 +72,8 @@ class StringDetector(
      * returns the mean power in that band.
      */
     private fun correlate(highCut: Double): Double {
-        val low = (lowestHz * LOW_CUT_RATIO * fft.size / sampleRate).toInt()
-        val high = (highCut * fft.size / sampleRate).toInt()
+        val low = bin(lowestHz * LOW_CUT_RATIO)
+        val high = bin(highCut)
         for (i in 0..fft.size / 2) {
             val p = if (i in low..high) spectrum[i] else 0.0
             fft.re[i] = p
@@ -87,19 +90,21 @@ class StringDetector(
         return total / fft.size / windowCorrelation[0]
     }
 
+    private fun bin(hz: Double) = (hz * fft.size / sampleRate).toInt()
+
     private companion object {
         /** The low cut is just under the lowest note. */
         const val LOW_CUT_RATIO = 0.94
 
-        /** Leaves notes up to 0.8 times the highest three partials, which tell them from their octave. */
-        const val HIGH_CUT_RATIO = 2.4
+        /** Leaves notes up to 0.87 times the highest three partials, which tell them from their octave. */
+        const val HIGH_CUT_RATIO = 2.6
 
         /** The note and its first overtones; the half falls between two of them. */
         const val MEASURED_PARTIALS = 4.5
 
-        /** -80 dBFS: roughly the level of a quiet room. */
-        const val MIN_POWER = 1e-8
+        /** -90 dBFS: the raw microphone of a phone records quiet strings below -80 dBFS. */
+        const val MIN_POWER = 1e-9
         const val MIN_CLARITY = 0.8
-        const val SAME_HEIGHT = 0.95
+        const val SAME_HEIGHT = 0.88
     }
 }

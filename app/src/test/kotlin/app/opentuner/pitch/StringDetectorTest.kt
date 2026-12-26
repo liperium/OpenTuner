@@ -122,6 +122,24 @@ class StringDetectorTest {
         }
     }
 
+    /** As through the raw microphone of a phone: very quiet, with more noise the lower it is. */
+    @Test
+    fun quietStringsAreHeardOverRumble() {
+        val rumble = noise(7.5e-6)
+        for (i in 1 until rumble.size) rumble[i] += rumble[i - 1] * 0.998f
+        val names = timbres.keys - "nearly pure"
+        for (pitch in Instrument.GUITAR.setups.flatMap { it.notes }.distinct()) {
+            val hz = 440 * 2.0.pow((pitch.midi - 69) / 12.0)
+            for (name in names) {
+                val signal = string(hz, timbres.getValue(name), amplitude = 3e-4, noise = 0.0)
+                for (i in signal.indices) signal[i] += rumble[i]
+                // Later, it fades into the rumble.
+                assertReads(hz, signal.copyOf(rate * 6 / 10), 10.0, "$pitch, $name")
+            }
+        }
+        assertEquals(emptyList<Double>(), readings(rumble))
+    }
+
     @Test
     fun quietString() =
         assertReads(73.42, string(73.42, timbres.getValue("balanced"), amplitude = 0.001, noise = 5e-5), 2.0, "quiet")
