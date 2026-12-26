@@ -48,6 +48,7 @@ class ChromaticDetectorTest {
         }
     }
 
+    /** Rather than reading them an octave too low. */
     @Test
     fun chromaticIgnoresNotesAboveItsRange() {
         for (hz in listOf(3000.0, 3136.0, 3520.0, 4186.0, 5000.0)) {

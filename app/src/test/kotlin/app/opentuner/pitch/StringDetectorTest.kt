@@ -76,8 +76,4 @@ class StringDetectorTest {
             for (seed in 1L..20L) assertEquals(emptyList<Double>(), readings(noise(0.01, seed), method))
         }
     }
-
-    /** From G1 to C7, a semitone apart. */
-
-    /** Rather than reading them an octave too low. */
 }
