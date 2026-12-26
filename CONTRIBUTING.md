@@ -33,8 +33,8 @@ The button, menus and drawing follow from the entry. An instrument without strin
 `RecordingTest` plays real recordings to the tuner. They prove that a note is recognised, not that it is
 accurate, so the instrument need not be perfectly in tune.
 
-1. Record one note at a time, with a short pause after each. Any format works. A raw microphone is best:
-   many recorder apps remove noise.
+1. Record one note at a time, with a short pause after each. The debug app is best, as it records what the
+   tuner hears; see below. Files from other apps work too, but many of those apps remove noise.
 2. Convert it. This removes the metadata and prints the gain, which keeps the original level:
 
        nix-shell -p ffmpeg --run "tools/add-recording.sh input.m4a ukulele-high-g"
@@ -44,6 +44,16 @@ accurate, so the instrument need not be perfectly in tune.
 4. Run `gradle testDebugUnitTest --tests '*RecordingTest*'`.
 
 The recording becomes public, so leave out voices. Keep it under 30 seconds: that is about 120 KB.
+
+## Record with the debug app
+
+`gradle installDebug` installs "Open Tuner debug" next to the normal app, with a red REC button. It stops
+after 2 minutes, or when you leave the app or turn the phone. To copy new recordings to `recordings/`:
+
+    nix develop -c tools/pull-recordings.sh
+
+Each one is a `.wav`, and a `.tsv` with the settings and, for each moment, the pitch that was detected, the
+one after smoothing, the note and cents on screen, and what you changed. Release builds cannot record.
 
 ## What fits
 

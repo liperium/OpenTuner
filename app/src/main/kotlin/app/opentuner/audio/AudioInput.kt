@@ -12,16 +12,22 @@ import android.os.Process
 import android.util.Log
 import app.opentuner.pitch.PitchDetector
 import app.opentuner.pitch.PitchTracker
+import app.opentuner.pitch.Tone
 import kotlin.concurrent.thread
+
+/** One step of listening: the [sound] looked at, what was found in it, and the settled pitch in Hz. */
+class Frame(val sound: FloatArray, val tone: Tone?, val steady: Double?, val source: Int)
 
 /**
  * Listens to the microphone on its own thread and reports on the main thread.
- * [onPitch] receives null while no note is heard. Audio never leaves memory.
+ * [onPitch] receives null while no note is heard. Audio never leaves memory,
+ * except through [onFrame], which only debug builds use. It is called after [onPitch].
  */
 class AudioInput(
     private val context: Context,
     private val onPitch: (Double?) -> Unit,
     private val onError: () -> Unit,
+    private val onFrame: ((Frame) -> Unit)? = null,
 ) {
     /** One recording run, so that a late message from a stopped run can be dropped. */
     private class Session {
@@ -69,8 +75,15 @@ class AudioInput(
                     check(read > 0) { "AudioRecord.read returned $read" }
                     filled += read
                 }
-                val pitch = tracker.add(detector.detect(frame))
-                main.post { if (session.running) onPitch(pitch) }
+                val tone = detector.detect(frame)
+                val pitch = tracker.add(tone)
+                val heard = onFrame?.let { Frame(frame.copyOf(), tone, pitch, recorder.audioSource) }
+                main.post {
+                    if (session.running) {
+                        onPitch(pitch)
+                        if (heard != null) onFrame(heard)
+                    }
+                }
             }
         } finally {
             recorder.release()
@@ -97,8 +110,8 @@ class AudioInput(
             .build()
     }
 
-    private companion object {
-        const val TAG = "AudioInput"
+    companion object {
+        private const val TAG = "AudioInput"
         const val SAMPLE_RATE = 48_000
         const val HOP = 2048
     }

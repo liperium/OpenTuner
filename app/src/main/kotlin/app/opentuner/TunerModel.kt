@@ -37,6 +37,7 @@ class TunerModel : ViewModel() {
         private set
     var sounding by mutableStateOf(false)
         private set
+    val inTune get() = sounding && note?.tuning == Tuning.IN_TUNE
     var micFailed by mutableStateOf(false)
 
     /** Consecutive readings of the current pitch. */

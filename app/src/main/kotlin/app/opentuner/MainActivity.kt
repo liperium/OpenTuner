@@ -12,10 +12,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import app.opentuner.audio.AudioInput
+import app.opentuner.audio.Recorder
 import app.opentuner.instrument.Instrument
 import app.opentuner.instrument.Setup
 import app.opentuner.ui.PermissionScreen
@@ -24,8 +31,9 @@ import app.opentuner.ui.TunerTheme
 
 class MainActivity : ComponentActivity() {
     private val model: TunerModel by viewModels()
+    private val recorder by lazy { Recorder(applicationContext, model) }
     private val audio by lazy {
-        AudioInput(this, onPitch = model::onPitch, onError = { model.micFailed = true })
+        AudioInput(this, onPitch = model::onPitch, onError = { model.micFailed = true }, recorder.onFrame)
     }
     private val micRequest = registerForActivityResult(RequestPermission()) { if (it) listen() }
     private val settings by lazy { Settings(getPreferences(MODE_PRIVATE)) }
@@ -41,7 +49,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             TunerTheme {
                 if (micAllowed) {
-                    TunerScreen(model, ::chooseInstrument, ::chooseSetup, ::saveTuning, ::deleteTuning, ::tuneTo)
+                    Box {
+                        TunerScreen(model, ::chooseInstrument, ::chooseSetup, ::saveTuning, ::deleteTuning, ::tuneTo)
+                        // Below the top bar.
+                        recorder.Button(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(16.dp, 68.dp))
+                    }
                 } else {
                     PermissionScreen(::askForMic)
                 }
@@ -56,6 +68,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        recorder.stop()
         audio.stop()
         model.onPitch(null)
         super.onStop()

@@ -1,3 +1,4 @@
+import com.android.build.api.variant.ResValue
 import java.util.Properties
 
 plugins {
@@ -35,7 +36,10 @@ android {
         }
     }
 
+    buildFeatures { resValues = true }
+
     buildTypes {
+        debug { applicationIdSuffix = ".debug" } // Installs next to the release.
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -55,6 +59,14 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// Recordings of the debug app tell which code made them.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val commit = providers.exec { commandLine("git", "describe", "--always", "--dirty") }.standardOutput.asText
+        variant.resValues.put(variant.makeResValueKey("string", "commit"), commit.map { ResValue(it.trim()) })
     }
 }
 

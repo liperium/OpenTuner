@@ -42,9 +42,8 @@ fun TunerScreen(
     model: TunerModel, onInstrumentChosen: (Instrument) -> Unit, onSetupChosen: (Setup) -> Unit,
     onTuningSaved: (Setup) -> Unit, onTuningDeleted: (Setup) -> Unit, onA4Changed: (Int) -> Unit,
 ) {
-    val inTune = model.sounding && model.note?.tuning == Tuning.IN_TUNE
     val background by animateColorAsState(
-        if (inTune) LocalTuningColors.current.inTuneBackground else MaterialTheme.colorScheme.surface,
+        if (model.inTune) LocalTuningColors.current.inTuneBackground else MaterialTheme.colorScheme.surface,
         tween(300),
         label = "background",
     )
