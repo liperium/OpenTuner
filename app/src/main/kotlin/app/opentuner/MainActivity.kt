@@ -35,12 +35,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
-        settings.instrument.let { model.choose(it, settings.setup(it)) }
+        showSaved(settings.instrument)
         micAllowed = hasMic()
         setContent {
             TunerTheme {
                 if (micAllowed) {
-                    TunerScreen(model, ::chooseInstrument, ::chooseSetup)
+                    TunerScreen(model, ::chooseInstrument, ::chooseSetup, ::saveTuning, ::deleteTuning)
                 } else {
                     PermissionScreen(::askForMic)
                 }
@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
 
     private fun chooseInstrument(instrument: Instrument) {
         settings.instrument = instrument
-        model.choose(instrument, settings.setup(instrument))
+        showSaved(instrument)
         // Each instrument is heard with its own method.
         audio.stop()
         listen()
@@ -71,6 +71,22 @@ class MainActivity : ComponentActivity() {
     private fun chooseSetup(setup: Setup) {
         settings.saveSetup(model.instrument, setup.id)
         model.choose(model.instrument, setup)
+    }
+
+    private fun saveTuning(setup: Setup) {
+        settings.saveCustomSetup(model.instrument, setup)
+        settings.saveSetup(model.instrument, setup.id)
+        showSaved(model.instrument)
+    }
+
+    private fun deleteTuning(setup: Setup) {
+        settings.deleteCustomSetup(model.instrument, setup.id)
+        showSaved(model.instrument)
+    }
+
+    private fun showSaved(instrument: Instrument) {
+        model.customSetups = settings.customSetups(instrument)
+        model.choose(instrument, settings.setup(instrument))
     }
 
     private fun hasMic() = checkSelfPermission(RECORD_AUDIO) == PERMISSION_GRANTED

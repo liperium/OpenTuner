@@ -25,6 +25,13 @@ value class Pitch(val midi: Int) {
     companion object {
         fun nearest(frequency: Double) = Pitch((69 + 12 * log2(frequency / 440.0)).roundToInt())
 
+        /** Reads what [toString] gives, or null. Also takes # for ♯. */
+        fun parse(text: String): Pitch? {
+            val name = NAMES.indexOf(text.dropLast(1).replace('#', '♯'))
+            val octave = text.lastOrNull()?.digitToIntOrNull()
+            return if (name < 0 || octave == null) null else Pitch(12 * (octave + 1) + name)
+        }
+
         private val NAMES = arrayOf("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B")
         private val DEGREES = arrayOf("1", "♯1", "2", "♯2", "3", "4", "♯4", "5", "♯5", "6", "♯6", "7")
     }

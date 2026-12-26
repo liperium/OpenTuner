@@ -96,10 +96,11 @@ class ChoicesTest {
     }
 
     @Test
-    fun aSingleTuningIsNotAButton() {
+    fun aSingleTuningHasAMenuToAddOthers() {
         inApp {
             chooseInstrument("Kalimba", "Violin")
-            compose.onNodeWithText("Standard").assertIsDisplayed().assertHasNoClickAction()
+            compose.onNodeWithText("Standard").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Add tuning").assertIsDisplayed()
         }
     }
 
@@ -115,6 +116,14 @@ class ChoicesTest {
             }
             drawing("Piano keys").assertIsDisplayed()
             compose.onNodeWithContentDescription("Clear results").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun chromaticHasNoTuningsToChoose() {
+        inApp {
+            chooseInstrument("Kalimba", "Chromatic")
+            compose.onNodeWithText("All notes").assertIsDisplayed().assertHasNoClickAction()
         }
     }
 

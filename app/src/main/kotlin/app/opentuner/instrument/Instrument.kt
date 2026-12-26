@@ -6,7 +6,9 @@ import app.opentuner.R
 import app.opentuner.music.Pitch
 
 /** A size or tuning of an instrument. [notes] go from left to right as drawn; none means any note. */
-class Setup(val id: String, @param:StringRes val label: Int, val notes: List<Pitch>)
+data class Setup(val id: String, val label: Label, val notes: List<Pitch>) {
+    constructor(id: String, @StringRes label: Int, notes: List<Pitch>) : this(id, Label.Resource(label), notes)
+}
 
 /** How an instrument is drawn. */
 enum class Look { TINES, FRETTED, FRETLESS, KEYS }
@@ -109,7 +111,7 @@ enum class Instrument(
     /** The notes of [setup] in short: "DADGBE", or "F3–E6" for the many tines of a kalimba. */
     fun summary(setup: Setup) = when (look) {
         Look.TINES -> setup.notes.sortedBy { it.midi }.let { "${it.first()}–${it.last()}" }
-        Look.FRETTED, Look.FRETLESS, Look.KEYS -> setup.notes.joinToString("") { it.name }
+        Look.FRETTED, Look.FRETLESS, Look.KEYS -> noteNames(setup.notes)
     }
 }
 

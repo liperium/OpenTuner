@@ -40,6 +40,7 @@ import kotlin.math.roundToInt
 @Composable
 fun TunerScreen(
     model: TunerModel, onInstrumentChosen: (Instrument) -> Unit, onSetupChosen: (Setup) -> Unit,
+    onTuningSaved: (Setup) -> Unit, onTuningDeleted: (Setup) -> Unit,
 ) {
     val inTune = model.sounding && model.note?.tuning == Tuning.IN_TUNE
     val background by animateColorAsState(
@@ -53,7 +54,7 @@ fun TunerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            TopBar(model, onInstrumentChosen, onSetupChosen)
+            TopBar(model, onInstrumentChosen, onSetupChosen, onTuningSaved, onTuningDeleted)
             Halves(model, Modifier.weight(1f))
         }
     }
