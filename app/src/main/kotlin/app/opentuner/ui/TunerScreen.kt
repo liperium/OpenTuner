@@ -48,7 +48,8 @@ fun TunerScreen(
         tween(300),
         label = "background",
     )
-    Surface(Modifier.fillMaxSize(), color = background) {
+    // The green is not a colour of the theme, so the colour on it has to be told.
+    Surface(Modifier.fillMaxSize(), color = background, contentColor = MaterialTheme.colorScheme.onSurface) {
         Column(
             Modifier.safeDrawingPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
