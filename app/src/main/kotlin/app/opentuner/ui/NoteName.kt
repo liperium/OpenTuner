@@ -18,21 +18,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import app.opentuner.instrument.Instrument
 import app.opentuner.music.Pitch
 
-/** A note such as "D6", with the instrument's own notation beside it if it has one. */
+/** A note such as "D6", with what is [engraved] on a kalimba's tine beside it if asked. */
 @Composable
-fun NoteName(pitch: Pitch, instrument: Instrument, height: Dp, color: Color) {
+fun NoteName(pitch: Pitch, height: Dp, color: Color, engraved: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         FixedText(pitch.name, height * 0.8f, color, FontWeight.Bold)
         FixedText(pitch.octave.toString(), height * 0.42f, color, FontWeight.Medium, Modifier.align(Alignment.Bottom))
-        when (instrument) {
-            Instrument.KALIMBA -> {
-                Spacer(Modifier.width(height * 0.22f))
-                Engraving(pitch, height, color)
-            }
-            Instrument.GUITAR -> Unit
+        if (engraved) {
+            Spacer(Modifier.width(height * 0.22f))
+            Engraving(pitch, height, color)
         }
     }
 }

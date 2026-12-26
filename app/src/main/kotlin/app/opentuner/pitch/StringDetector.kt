@@ -10,14 +10,16 @@ package app.opentuner.pitch
  * On thick strings the high overtones are sharp and fade first, which would make the reading
  * start sharp and then settle. So the note is found with all of them, then measured again with
  * only the lowest ones.
+ *
+ * Notes below [lowestHz] are not found.
  */
-class StringDetector(private val sampleRate: Int) : PitchDetector {
+class StringDetector(private val sampleRate: Int, private val lowestHz: Double) : PitchDetector {
     override val frameSize = 8192
 
     private val window = hannWindow(frameSize)
     private val fft = Fft(2 * frameSize)
     private val shortest = (sampleRate / MAX_HZ).toInt()
-    private val longest = (sampleRate / MIN_HZ).toInt()
+    private val longest = (sampleRate / lowestHz).toInt()
 
     /** Autocorrelation of the window, to undo its effect on that of the signal. */
     private val windowCorrelation = DoubleArray(longest + 2) { lag ->
@@ -56,7 +58,7 @@ class StringDetector(private val sampleRate: Int) : PitchDetector {
      * returns the mean power in that band.
      */
     private fun correlate(highCut: Double): Double {
-        val low = (LOW_CUT_HZ * fft.size / sampleRate).toInt()
+        val low = (lowestHz * LOW_CUT_RATIO * fft.size / sampleRate).toInt()
         val high = (highCut * fft.size / sampleRate).toInt()
         for (i in 0..fft.size / 2) {
             val p = if (i in low..high) spectrum[i] else 0.0
@@ -75,12 +77,14 @@ class StringDetector(private val sampleRate: Int) : PitchDetector {
     }
 
     private companion object {
-        /** Range of notes: well below a low C2 and above a high E4. */
-        const val MIN_HZ = 48.0
+        /** Above the E5 of a violin tuned well too high. */
         const val MAX_HZ = 1000.0
 
-        const val LOW_CUT_HZ = 45.0
-        const val HIGH_CUT_HZ = 1200.0
+        /** The low cut is just under the lowest note. */
+        const val LOW_CUT_RATIO = 0.94
+
+        /** Leaves a high string at least three partials, which tell it from its octave. */
+        const val HIGH_CUT_HZ = 2400.0
 
         /** The note and its first overtones; the half falls between two of them. */
         const val MEASURED_PARTIALS = 4.5

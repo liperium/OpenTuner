@@ -3,6 +3,7 @@ package app.opentuner.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -14,23 +15,27 @@ import app.opentuner.music.Note
 import app.opentuner.music.Pitch
 import app.opentuner.music.Tuning
 
-/** Guitar strings from the lowest on the left, with the one being played lit up. */
+/** The strings on a neck, with or without [frets], with the one being played lit up. */
 @Composable
-fun GuitarDrawing(
-    strings: List<Pitch>, marks: Map<Pitch, Tuning>, playing: Note?, locked: Pitch?, modifier: Modifier,
+fun StringsDrawing(
+    strings: List<Pitch>, frets: Boolean, marks: Map<Pitch, Tuning>, playing: Note?, locked: Pitch?,
+    modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val tuningColors = LocalTuningColors.current
     val measurer = rememberTextMeasurer(cacheSize = 32)
+    // The lowest string is not always on the left, so go by pitch.
+    val fromLowest = remember(strings) { strings.sortedBy { it.midi } }
     Canvas(modifier) {
         val cell = size.width / strings.size
-        val radius = minOf(cell * 0.36f, size.height * 0.12f)
-        val labelY = size.height - radius * 2.6f
+        val radius = minOf(cell * 0.4f, size.height * 0.13f)
+        // Leave room for the ring of a locked string.
+        val labelY = size.height - radius * 1.25f
         val neckEnd = labelY - radius * 1.5f
         val nut = 8.dp.toPx()
 
         drawRoundRect(colors.surfaceContainerHigh, size = Size(size.width, neckEnd), cornerRadius = CornerRadius(nut))
-        for (fret in 1..3) {
+        if (frets) for (fret in 1..3) {
             val y = neckEnd * fret / 3.5f
             drawLine(colors.outlineVariant, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
         }
@@ -40,15 +45,22 @@ fun GuitarDrawing(
             val x = cell * (i + 0.5f)
             val center = Offset(x, labelY)
             val lit = playing?.takeIf { it.pitch == pitch }?.let { tuningColors.of(it.tuning) }
-            val thickness = (4.5f - 0.6f * i).dp.toPx() * if (lit != null) 1.6f else 1f
+            val thickness = (4.5f - 3f * fromLowest.indexOf(pitch) / strings.lastIndex).dp.toPx() * if (lit != null) 1.6f else 1f
             drawLine(lit ?: colors.onSurfaceVariant, Offset(x, 0f), Offset(x, neckEnd), thickness)
 
-            drawCircle(lit ?: colors.surfaceContainerHighest, radius, center)
+            val mark = marks[pitch]
+            val markColor = mark?.let(tuningColors::of)
+            val fill = lit
+                ?: tuningColors.inTuneBackground.takeIf { mark == Tuning.IN_TUNE }
+                ?: colors.surfaceContainerHighest
+            val ink = if (lit != null) colors.surface else markColor ?: colors.onSurface
+            drawCircle(fill, radius, center)
+            // The whole screen takes the same green while a string is in tune.
+            if (markColor != null) drawCircle(markColor, radius, center, style = Stroke(1.5.dp.toPx()))
             if (pitch == locked) drawCircle(colors.primary, radius * 1.18f, center, style = Stroke(3.dp.toPx()))
-            drawLabel(measurer, pitch.toString(), center, radius * 0.85f, if (lit != null) colors.surface else colors.onSurface)
-            marks[pitch]?.let {
-                drawLabel(measurer, it.symbol, Offset(x, labelY + radius * 1.85f), radius * 0.9f, tuningColors.of(it))
-            }
+            val name = if (mark == null) center else center - Offset(0f, radius * 0.22f)
+            drawLabel(measurer, pitch.toString(), name, radius * 0.75f, ink)
+            if (mark != null) drawLabel(measurer, mark.symbol, center + Offset(0f, radius * 0.5f), radius * 0.6f, ink)
         }
     }
 }

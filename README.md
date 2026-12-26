@@ -1,12 +1,20 @@
 # Open Tuner
 
-A small Android 12+ tuner for kalimba (17 or 21 keys in C) and guitar (standard, D standard, drop D,
-drop C), with A4 = 440 Hz.
+A small Android 12+ tuner with A4 = 440 Hz, for:
 
-- The button at the top switches instrument; hold it for a list.
-- Hold the drawing to change the kalimba or the guitar tuning.
+- kalimba: 17 or 21 keys in C
+- guitar: standard, half step down, D standard, drop D, drop C, DADGAD, open G, open D
+- bass: standard, drop D, D standard, 5-string
+- ukulele: high G, low G, D tuning, baritone
+- violin, viola, cello and mandolin: standard
+- 5-string banjo: open G, double C, open D
+
+## Use
+
+- The icon at the top lists the instruments, and the name beside it lists the tunings.
+- Each note keeps its last result; the arrow at the top right clears them.
 - The kalimba is chromatic: a tine more than 50 cents off shows the neighbouring note.
-- The guitar aims for the nearest string. Tap a string to lock onto it.
+- String instruments aim for the nearest string. Tap a string to lock onto it.
 
 Audio is analysed in memory only, and the app has no internet permission.
 
@@ -25,7 +33,8 @@ The APK is `app/build/outputs/apk/release/app-release.apk`. Install it over USB 
 - `music`: notes and cents. `instrument`: instruments, their setups and tuning methods.
 - `ui`: dial, note name, instrument drawings, menus.
 
-To add a tuning, add a `Setup` in `Instrument.kt`.
+To add a tuning, add a `Setup` in `Instrument.kt`. To add a string instrument, add an entry there with an
+icon in `res/drawable`; the button, menus and drawing follow from it.
 
 ## Signing
 

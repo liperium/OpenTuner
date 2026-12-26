@@ -75,6 +75,20 @@ class TunerModelTest {
     }
 
     @Test
+    fun lowBassStringIsMarked() {
+        choose(Instrument.BASS, "STRINGS_5")
+        hold(30.87)
+        assertEquals(mapOf(Pitch(23) to Tuning.IN_TUNE), model.marks)
+    }
+
+    @Test
+    fun highGOfAUkuleleIsFoundOutOfOrder() {
+        choose(Instrument.UKULELE)
+        hold(392.0)
+        assertEquals(mapOf(Pitch(67) to Tuning.IN_TUNE), model.marks)
+    }
+
+    @Test
     fun marksArePerInstrumentAndClearedByANewTuning() {
         hold(261.6)
         choose(Instrument.GUITAR)

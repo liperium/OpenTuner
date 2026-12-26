@@ -24,13 +24,24 @@ object TineMethod : TuningMethod {
     override fun target(frequency: Double, notes: List<Pitch>) = Pitch.nearest(frequency)
 }
 
-/** Compares with the nearest string, even when it is several semitones off. */
-object StringMethod : TuningMethod {
-    private const val FARTHEST_CENTS = 700.0
-
+/**
+ * Compares with the nearest string, even when it is several semitones off. Sounds below
+ * [lowestHz] are not heard.
+ */
+class StringMethod private constructor(private val lowestHz: Double) : TuningMethod {
     override val canLock = true
-    override fun createDetector(sampleRate: Int) = StringDetector(sampleRate)
+    override fun createDetector(sampleRate: Int) = StringDetector(sampleRate, lowestHz)
     override fun target(frequency: Double, notes: List<Pitch>) = notes
         .minByOrNull { abs(it.centsTo(frequency)) }
         ?.takeIf { abs(it.centsTo(frequency)) <= FARTHEST_CENTS }
+
+    companion object {
+        private const val FARTHEST_CENTS = 700.0
+
+        /** Reaches well below a low C2, but not down to the rumble that phones pick up. */
+        val Default = StringMethod(lowestHz = 48.0)
+
+        /** Reaches well below the B0 of a 5-string bass. */
+        val Bass = StringMethod(lowestHz = 24.0)
+    }
 }

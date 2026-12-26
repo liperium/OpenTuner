@@ -3,17 +3,22 @@ package app.opentuner.ui
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Application
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import app.opentuner.MainActivity
+import app.opentuner.TunerModel
+import app.opentuner.instrument.Instrument
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -42,40 +47,86 @@ class ChoicesTest {
 
     private fun drawing(name: String) = compose.onNodeWithContentDescription(name, substring = true)
 
-    private fun inApp(block: () -> Unit) = ActivityScenario.launch(MainActivity::class.java).use { block() }
+    private fun name(instrument: Instrument) =
+        ApplicationProvider.getApplicationContext<Application>().getString(instrument.label)
+
+    private fun button(instrument: String) = compose.onNodeWithContentDescription("Instrument: $instrument")
+
+    private fun chooseInstrument(from: String, to: String) {
+        button(from).performClick()
+        compose.onNodeWithText(to).performScrollTo().performClick()
+    }
+
+    private fun inApp(block: (ActivityScenario<MainActivity>) -> Unit) =
+        ActivityScenario.launch(MainActivity::class.java).use(block)
 
     @Test
-    fun setupIsChosenByHoldingTheDrawingAndIsRemembered() {
+    fun setupIsChosenFromTheTopBarAndIsRemembered() {
         inApp {
-            drawing("21-key").performTouchInput { longClick() }
-            compose.onNodeWithText("17-key", substring = true).performClick()
-            drawing("17-key").assertIsDisplayed()
+            compose.onNodeWithText("21 keys").performClick()
+            compose.onNodeWithText("C4–E6").performClick()
+            drawing("17 keys").assertIsDisplayed()
         }
-        inApp { drawing("17-key").assertIsDisplayed() }
+        inApp { drawing("17 keys").assertIsDisplayed() }
     }
 
     @Test
-    fun switchTapsToTheNextInstrumentAndHoldsForAList() {
+    fun instrumentIsChosenFromTheButtonAndIsRemembered() {
         inApp {
-            compose.onNodeWithText("Kalimba").performClick()
-            drawing("D standard").performTouchInput { longClick() }
-            compose.onNodeWithText("Drop C (CGCFAD)").performClick()
+            chooseInstrument("Kalimba", "Guitar")
+            compose.onNodeWithText("D standard").performClick()
+            compose.onNodeWithText("Drop C").performScrollTo().performClick()
             drawing("Drop C").assertIsDisplayed()
         }
         inApp {
             drawing("Drop C").assertIsDisplayed()
-            compose.onNodeWithText("Guitar").performTouchInput { longClick() }
-            compose.onNodeWithText("Kalimba").performClick()
-            drawing("21-key").assertIsDisplayed()
+            chooseInstrument("Guitar", "Kalimba")
+            drawing("21 keys").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun everyInstrumentCanBeShown() {
+        inApp {
+            Instrument.entries.zipWithNext { from, to ->
+                chooseInstrument(name(from), name(to))
+                button(name(to)).assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test
+    fun aSingleTuningIsNotAButton() {
+        inApp {
+            chooseInstrument("Kalimba", "Violin")
+            compose.onNodeWithText("Standard").assertIsDisplayed().assertHasNoClickAction()
+        }
+    }
+
+    @Test
+    fun resetAppearsWithResultsAndClearsThem() {
+        inApp { scenario ->
+            val reset = compose.onNodeWithContentDescription("Clear results")
+            reset.assertDoesNotExist()
+            scenario.onActivity { activity ->
+                val model = ViewModelProvider(activity)[TunerModel::class.java]
+                repeat(TunerModel.READINGS_TO_MARK) { model.onPitch(261.6) }
+            }
+            drawing("in tune: 1 of 21").assertIsDisplayed()
+            reset.performClick()
+            drawing("in tune: 0 of 21").assertIsDisplayed()
+            reset.assertDoesNotExist()
         }
     }
 
     @Test
     fun tappingAStringLocksIt() {
-        inApp {
-            compose.onNodeWithText("Kalimba").performClick()
+        inApp { scenario ->
+            chooseInstrument("Kalimba", "Guitar")
             drawing("D standard").performTouchInput { click(centerLeft + Offset(5f, 0f)) }
-            compose.onNodeWithText("Locked on D2", substring = true).assertIsDisplayed()
+            scenario.onActivity {
+                assertEquals("D2", ViewModelProvider(it)[TunerModel::class.java].locked.toString())
+            }
         }
     }
 }

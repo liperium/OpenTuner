@@ -1,6 +1,8 @@
 package app.opentuner.pitch
 
 import app.opentuner.instrument.Instrument
+import app.opentuner.instrument.StringMethod
+import app.opentuner.instrument.TuningMethod
 import java.util.Random
 import kotlin.math.PI
 import kotlin.math.abs
@@ -46,31 +48,36 @@ class StringDetectorTest {
         return out
     }
 
-    private fun readings(signal: FloatArray): List<Double> {
-        val detector = StringDetector(rate)
+    private fun readings(signal: FloatArray, method: TuningMethod = StringMethod.Default): List<Double> {
+        val detector = method.createDetector(rate)
         val tracker = PitchTracker()
         return (0..signal.size - detector.frameSize step hop).mapNotNull {
             tracker.add(detector.detect(signal.copyOfRange(it, it + detector.frameSize)))
         }
     }
 
-    private fun assertReads(hz: Double, signal: FloatArray, tolerance: Double, label: String) {
-        val readings = readings(signal)
+    private fun assertReads(
+        hz: Double, signal: FloatArray, tolerance: Double, label: String, method: TuningMethod = StringMethod.Default,
+    ) {
+        val readings = readings(signal, method)
         assertTrue("$label: no reading", readings.isNotEmpty())
         for (r in readings) {
             assertTrue("$label: read $r, expected $hz", abs(1200 * log2(r / hz)) <= tolerance)
         }
     }
 
-    private val strings = Instrument.GUITAR.setups.flatMap { it.notes }.distinct()
+    /** Every string of every instrument, with the method that hears it. */
+    private val strings = Instrument.entries.filter { it.method is StringMethod }
+        .flatMap { instrument -> instrument.setups.flatMap { it.notes }.map { it to instrument.method } }
+        .distinct()
 
     @Test
     fun everyStringOfEveryTuningIsWithinTwoCents() {
-        for (pitch in strings) {
+        for ((pitch, method) in strings) {
             for (offset in listOf(-200, -40, 0, 13, 40)) {
                 val hz = 440 * 2.0.pow((pitch.midi - 69 + offset / 100.0) / 12)
                 for ((name, levels) in timbres) {
-                    assertReads(hz, string(hz, levels), 2.0, "$pitch, $offset cents, $name")
+                    assertReads(hz, string(hz, levels), 2.0, "$pitch, $offset cents, $name", method)
                 }
             }
         }
@@ -78,10 +85,10 @@ class StringDetectorTest {
 
     @Test
     fun stiffStringsStayWithinTheInTuneZone() {
-        for (pitch in strings) {
+        for ((pitch, method) in strings) {
             val hz = 440 * 2.0.pow((pitch.midi - 69) / 12.0)
             for ((name, levels) in timbres) {
-                assertReads(hz, string(hz, levels, stiffness = 5e-5), 4.0, "$pitch, $name")
+                assertReads(hz, string(hz, levels, stiffness = 5e-5), 4.0, "$pitch, $name", method)
             }
         }
     }
@@ -90,9 +97,10 @@ class StringDetectorTest {
     @Test
     fun brightPluckDoesNotReadSharpThenSettle() {
         val bright = List(16) { 1.0 / (1 + 0.15 * it) }
-        for (pitch in strings) {
+        for ((pitch, method) in strings) {
             val hz = 440 * 2.0.pow((pitch.midi - 69) / 12.0)
-            val readings = readings(string(hz, bright, stiffness = 1e-4)).map { 1200 * log2(it / hz) }
+            val readings = readings(string(hz, bright, stiffness = 1e-4), method).map { 1200 * log2(it / hz) }
+            assertTrue("$pitch: no reading", readings.isNotEmpty())
             assertTrue("$pitch: $readings", readings.all { abs(it) <= 3 })
         }
     }
@@ -103,7 +111,9 @@ class StringDetectorTest {
 
     @Test
     fun silenceAndNoiseGiveNoReading() {
-        assertEquals(emptyList<Double>(), readings(FloatArray(rate)))
-        for (seed in 1L..20L) assertEquals(emptyList<Double>(), readings(noise(0.01, seed)))
+        for (method in listOf(StringMethod.Default, StringMethod.Bass)) {
+            assertEquals(emptyList<Double>(), readings(FloatArray(rate), method))
+            for (seed in 1L..20L) assertEquals(emptyList<Double>(), readings(noise(0.01, seed), method))
+        }
     }
 }

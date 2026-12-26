@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import app.opentuner.R
 import app.opentuner.TunerModel
 import app.opentuner.instrument.Instrument
+import app.opentuner.instrument.Look
 import app.opentuner.instrument.Setup
 import app.opentuner.music.Tuning
 import kotlin.math.roundToInt
@@ -52,25 +53,25 @@ fun TunerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            InstrumentSwitch(model.instrument, onInstrumentChosen)
-            Halves(model, onSetupChosen, Modifier.weight(1f))
+            TopBar(model, onInstrumentChosen, onSetupChosen)
+            Halves(model, Modifier.weight(1f))
         }
     }
 }
 
 /** The reading and the instrument, side by side in landscape. */
 @Composable
-private fun Halves(model: TunerModel, onSetupChosen: (Setup) -> Unit, modifier: Modifier) {
+private fun Halves(model: TunerModel, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         if (maxWidth > maxHeight) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Reading(model, Modifier.weight(1f).fillMaxSize())
-                InstrumentPanel(model, onSetupChosen, Modifier.weight(1f).fillMaxSize())
+                InstrumentPanel(model, Modifier.weight(1f).fillMaxSize())
             }
         } else {
             Column {
                 Reading(model, Modifier.weight(0.55f).fillMaxWidth())
-                InstrumentPanel(model, onSetupChosen, Modifier.weight(0.45f).fillMaxWidth())
+                InstrumentPanel(model, Modifier.weight(0.45f).fillMaxWidth())
             }
         }
     }
@@ -113,7 +114,7 @@ private fun Reading(model: TunerModel, modifier: Modifier) {
                 val pitch = note?.pitch ?: model.locked
                 if (pitch != null) {
                     val color = with(MaterialTheme.colorScheme) { if (model.sounding) onSurface else outline }
-                    NoteName(pitch, model.instrument, dialWidth * 0.27f, color)
+                    NoteName(pitch, dialWidth * 0.27f, color, engraved = model.instrument.look == Look.TINES)
                 }
             }
             Text(
