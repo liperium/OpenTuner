@@ -17,7 +17,7 @@ android {
     buildToolsVersion = "37.0.0" // Must match flake.nix.
 
     defaultConfig {
-        applicationId = "app.opentuner"
+        applicationId = "io.github.liperium.opentuner" // Never change it: phones would see another app.
         minSdk = 31
         targetSdk = 37
         versionCode = 1
