@@ -25,11 +25,11 @@ fun InstrumentPanel(model: TunerModel, modifier: Modifier) {
     val description = stringResource(
         R.string.drawing_description,
         stringResource(instrument.label),
-        stringResource(model.setup.label),
+        model.setup.name(),
         notes.count { model.marks[it] == Tuning.IN_TUNE },
         notes.size,
     )
-    val lockActions = if (!instrument.method.canLock) emptyList() else notes.map {
+    val lockActions = if (!instrument.method.canLock) emptyList() else notes.distinct().map {
         CustomAccessibilityAction(stringResource(R.string.lock_action, it.toString())) {
             model.toggleLock(it)
             true

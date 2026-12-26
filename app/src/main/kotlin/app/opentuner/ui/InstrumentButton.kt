@@ -14,7 +14,7 @@ import app.opentuner.instrument.Instrument
 /** The icon of the current instrument. A tap lists them all. */
 @Composable
 fun InstrumentButton(current: Instrument, onChosen: (Instrument) -> Unit, modifier: Modifier = Modifier) {
-    MenuButton(Instrument.entries, current, { it.label }, onChosen, modifier, icon = { it.icon }) { open ->
+    MenuButton(Instrument.entries, current, { stringResource(it.label) }, onChosen, modifier, icon = { it.icon }) { open ->
         FilledTonalIconButton(onClick = open, Modifier.size(48.dp)) {
             Icon(
                 painterResource(current.icon),

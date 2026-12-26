@@ -3,7 +3,6 @@ package app.opentuner.ui
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Application
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -96,10 +95,11 @@ class ChoicesTest {
     }
 
     @Test
-    fun aSingleTuningIsNotAButton() {
+    fun aSingleTuningHasAMenuToAddOthers() {
         inApp {
             chooseInstrument("Kalimba", "Violin")
-            compose.onNodeWithText("Standard").assertIsDisplayed().assertHasNoClickAction()
+            compose.onNodeWithText("Standard").assertIsDisplayed().performClick()
+            compose.onNodeWithText("Add tuning").assertIsDisplayed()
         }
     }
 

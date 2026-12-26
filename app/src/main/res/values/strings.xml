@@ -41,4 +41,26 @@
     <string name="change_tuning">Change tuning</string>
     <string name="reset">Clear results</string>
     <string name="drawing_description">%1$s, %2$s, in tune: %3$d of %4$d</string>
+    <string name="add_tuning">Add tuning</string>
+    <string name="edit_tuning">Edit tuning</string>
+    <string name="edit_choice">Edit %1$s</string>
+    <string name="tuning_name">Name (optional)</string>
+    <string name="paste_tuning">Paste tuning</string>
+    <string name="share">Share</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="raise_string">Raise string %1$d</string>
+    <string name="lower_string">Lower string %1$d</string>
+    <string name="remove_string">Remove string %1$d</string>
+    <string name="add_left_string">Add a string on the left</string>
+    <string name="add_right_string">Add a string on the right</string>
+    <plurals name="string_count">
+        <item quantity="one">%1$d string</item>
+        <item quantity="other">%1$d strings</item>
+    </plurals>
+    <string name="paste_not_a_tuning">No tuning was found in the copied text</string>
+    <string name="paste_other_instrument">The copied tuning is for another instrument</string>
+    <string name="paste_string_count" tools:ignore="PluralsCandidate">A tuning has 1 to %1$d strings</string>
+    <string name="paste_out_of_range">Notes must be from %1$s to %2$s</string>
 </resources>

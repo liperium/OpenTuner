@@ -19,6 +19,9 @@ class TunerModel : ViewModel() {
     var setup by mutableStateOf(instrument.setup(null))
         private set
 
+    /** The tunings that the player made for the current instrument. */
+    var customSetups by mutableStateOf(emptyList<Setup>())
+
     /** The note the player chose to tune, if any. */
     var locked by mutableStateOf<Pitch?>(null)
         private set

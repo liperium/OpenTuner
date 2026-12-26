@@ -45,7 +45,8 @@ fun StringsDrawing(
             val x = cell * (i + 0.5f)
             val center = Offset(x, labelY)
             val lit = playing?.takeIf { it.pitch == pitch }?.let { tuningColors.of(it.tuning) }
-            val thickness = (4.5f - 3f * fromLowest.indexOf(pitch) / strings.lastIndex).dp.toPx() * if (lit != null) 1.6f else 1f
+            val height = fromLowest.indexOf(pitch).toFloat() / strings.lastIndex.coerceAtLeast(1)
+            val thickness = (4.5f - 3f * height).dp.toPx() * if (lit != null) 1.6f else 1f
             drawLine(lit ?: colors.onSurfaceVariant, Offset(x, 0f), Offset(x, neckEnd), thickness)
 
             val mark = marks[pitch]

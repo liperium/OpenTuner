@@ -11,12 +11,13 @@ import androidx.compose.ui.Modifier
 /** A [button] that opens a [ChoiceMenu] under it. The button gets the function that opens it. */
 @Composable
 fun <T> MenuButton(
-    choices: List<T>, current: T, label: (T) -> Int, onChosen: (T) -> Unit, modifier: Modifier = Modifier,
-    icon: ((T) -> Int)? = null, detail: ((T) -> String)? = null, button: @Composable (open: () -> Unit) -> Unit,
+    choices: List<T>, current: T, label: @Composable (T) -> String, onChosen: (T) -> Unit, modifier: Modifier = Modifier,
+    icon: ((T) -> Int)? = null, detail: ((T) -> String)? = null, own: OwnChoices<T>? = null,
+    button: @Composable (open: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         button { open = true }
-        ChoiceMenu(open, choices, current, label, onChosen, onDismiss = { open = false }, icon, detail)
+        ChoiceMenu(open, choices, current, label, onChosen, onDismiss = { open = false }, icon, detail, own)
     }
 }

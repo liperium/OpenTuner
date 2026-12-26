@@ -11,6 +11,9 @@ interface TuningMethod {
     /** Whether the player can pick the note to tune instead of letting [target] find it. */
     val canLock: Boolean
 
+    /** The MIDI numbers that a player's own tuning can use, or null if there can be none. */
+    val customNotes: IntRange? get() = null
+
     fun createDetector(sampleRate: Int): PitchDetector
 
     /** The note that [frequency] is meant to be, or null if it is not from the instrument. */
@@ -28,7 +31,9 @@ object TineMethod : TuningMethod {
  * Compares with the nearest string, even when it is several semitones off. Sounds below
  * [lowestHz] are not heard.
  */
-class StringMethod private constructor(private val lowestHz: Double) : TuningMethod {
+class StringMethod private constructor(
+    private val lowestHz: Double, override val customNotes: IntRange,
+) : TuningMethod {
     override val canLock = true
     override fun createDetector(sampleRate: Int) = StringDetector(sampleRate, lowestHz)
     override fun target(frequency: Double, notes: List<Pitch>) = notes
@@ -38,10 +43,13 @@ class StringMethod private constructor(private val lowestHz: Double) : TuningMet
     companion object {
         private const val FARTHEST_CENTS = 700.0
 
+        /** The E5 of a violin. */
+        private const val HIGHEST_NOTE = 76
+
         /** Reaches well below a low C2, but not down to the rumble that phones pick up. */
-        val Default = StringMethod(lowestHz = 48.0)
+        val Default = StringMethod(lowestHz = 48.0, customNotes = 33..HIGHEST_NOTE)
 
         /** Reaches well below the B0 of a 5-string bass. */
-        val Bass = StringMethod(lowestHz = 24.0)
+        val Bass = StringMethod(lowestHz = 24.0, customNotes = 23..HIGHEST_NOTE)
     }
 }

@@ -14,6 +14,9 @@ A small Android 12+ tuner with A4 = 440 Hz, for:
 - The icon at the top lists the instruments, and the name beside it lists the tunings.
 - Each note keeps its last result; the arrow at the top right clears them.
 - The kalimba is chromatic: a tine more than 50 cents off shows the neighbouring note.
+- For string instruments, "Add tuning" at the end of the list makes your own. The pencil beside it
+  edits or deletes it. Tunings are shared as text, such as `Open Tuner: guitar “CGCGCE” [C2 G2 C3 G3 C4 E4]`,
+  which "Paste tuning" reads from the clipboard.
 - String instruments aim for the nearest string. Tap a string to lock onto it.
 
 Audio is analysed in memory only, and the app has no internet permission.
